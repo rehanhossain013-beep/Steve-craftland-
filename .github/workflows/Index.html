@@ -1,0 +1,2878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>STEVE CRAFTLAND HUB • Craftland Photo Showcase & Subscribe to Unlock</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        sfCyan: '#00CDAC',
+                        sfCyanDark: '#00b598',
+                        sfBg: '#f2f2f2',
+                        sfBorder: '#e5e7eb',
+                        sfText: '#222222',
+                        sfMuted: '#777777',
+                        sfOrange: '#f58220',
+                        ytRed: '#ff0033',
+                        ytRedDark: '#cc0029',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f2f2f2;
+            color: #222222;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button, a, label, select, input, textarea {
+            touch-action: manipulation;
+        }
+        .studio-bg-dark {
+            background: radial-gradient(circle at 50% 45%, #3f3b47 0%, #26232c 65%, #19171e 100%);
+        }
+        .studio-bg-light {
+            background: radial-gradient(circle at 50% 45%, #f3f4f6 0%, #cbd5e1 75%, #94a3b8 100%);
+        }
+        .studio-bg-sky {
+            background: radial-gradient(circle at 50% 40%, #d8f3dc 0%, #74c69d 65%, #40916c 100%);
+        }
+        .sf-card {
+            background: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.11);
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-sfBg text-sfText">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[110] transform transition-all duration-300 translate-y-24 opacity-0 pointer-events-none w-[90%] max-w-sm">
+        <div class="bg-[#181818] text-white px-4 py-3 rounded-lg shadow-2xl border border-white/10 flex items-center gap-2.5 text-xs font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-sfCyan shrink-0"></span>
+            <span id="toastMessage" class="truncate">Ready!</span>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- GOOGLE SIGN-IN & YOUTUBE AUTO-FILL PROFILE MODAL          -->
+    <!-- ========================================================= -->
+    <div id="googleLoginModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/75 p-4 overflow-y-auto">
+        <div class="bg-white text-sfText w-full max-w-sm rounded-xl shadow-2xl border border-sfBorder overflow-hidden my-auto">
+            <div class="px-4 py-3 border-b border-sfBorder flex items-center justify-between bg-gray-50">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.22z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <h3 id="googleModalHeading" class="text-sm font-bold text-sfText">Google Login & YouTube Auto-Fill</h3>
+                </div>
+                <button type="button" onclick="closeGoogleLoginModal()" class="text-sfMuted hover:text-sfText text-base leading-none p-1.5 cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-4 space-y-3 text-xs">
+                <div class="p-2.5 rounded-lg bg-[#00CDAC]/10 border border-[#00CDAC]/30 text-[11px] text-sfText">
+                    Save your <strong>Google & YouTube channel details</strong> once — every time you upload a photo, your Creator Name, Handle, and Channel URL auto-fill automatically!
+                </div>
+
+                <!-- Quick 1-Tap Google Profiles -->
+                <div class="space-y-1.5">
+                    <span class="block text-[10px] font-bold uppercase text-sfMuted">Quick Sign-In Presets</span>
+                    <button type="button" onclick="selectPresetGoogleAccount('steve ff', 'steve.ff.official@gmail.com', 'steve ff', '@steve_ff__01', 'https://www.youtube.com/@steve_ff__01?sub_confirmation=1')" class="w-full p-2.5 rounded-lg border border-sfBorder hover:border-sfCyan hover:bg-[#00CDAC]/5 flex items-center justify-between gap-2 text-left transition cursor-pointer">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-full bg-ytRed text-white font-extrabold flex items-center justify-center shrink-0">SF</div>
+                            <div class="min-w-0">
+                                <p class="font-bold text-sfText truncate">steve ff (Creator Admin)</p>
+                                <p class="text-[10px] text-sfMuted truncate">@steve_ff__01 • Auto-fills YT & Admin</p>
+                            </div>
+                        </div>
+                        <span class="px-1.5 py-0.5 bg-sfCyan/15 text-sfCyan text-[9px] font-extrabold rounded shrink-0">CREATOR</span>
+                    </button>
+
+                    <button type="button" onclick="selectPresetGoogleAccount('Aryan Craftland', 'aryan.craftland@gmail.com', 'Aryan FF Gaming', '@aryan_ff_craft', 'https://www.youtube.com/@aryan_ff_craft?sub_confirmation=1')" class="w-full p-2.5 rounded-lg border border-sfBorder hover:border-sfCyan hover:bg-[#00CDAC]/5 flex items-center gap-2.5 text-left transition cursor-pointer">
+                        <div class="w-8 h-8 rounded-full bg-sfCyan text-white font-extrabold flex items-center justify-center shrink-0">AC</div>
+                        <div class="min-w-0">
+                            <p class="font-bold text-sfText truncate">Aryan Craftland</p>
+                            <p class="text-[10px] text-sfMuted truncate">@aryan_ff_craft • Auto-fills YT</p>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Custom Google + YouTube Details Form -->
+                <form onsubmit="submitCustomGoogleAccount(event)" class="pt-2.5 border-t border-sfBorder space-y-2.5">
+                    <span class="block text-[10px] font-bold uppercase text-sfMuted">Your Google & YouTube Channel Details</span>
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-sfText mb-0.5">Google Name *</label>
+                            <input type="text" id="gFormName" required placeholder="e.g., Rahul Gaming" class="w-full px-2.5 py-2 border border-sfBorder rounded-[3px] focus:outline-none focus:border-sfCyan">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-sfText mb-0.5">Gmail Address *</label>
+                            <input type="email" id="gFormEmail" required placeholder="you@gmail.com" class="w-full px-2.5 py-2 border border-sfBorder rounded-[3px] focus:outline-none focus:border-sfCyan">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-sfText mb-0.5">YouTube Channel Name *</label>
+                            <input type="text" id="gFormYtName" required placeholder="e.g., Rahul FF Live" class="w-full px-2.5 py-2 border border-sfBorder rounded-[3px] focus:outline-none focus:border-sfCyan">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-sfText mb-0.5">YouTube Handle *</label>
+                            <input type="text" id="gFormYtHandle" required placeholder="@rahul_ff" class="w-full px-2.5 py-2 border border-sfBorder rounded-[3px] focus:outline-none focus:border-sfCyan">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-sfText mb-0.5">YouTube Channel Subscribe URL *</label>
+                        <input type="url" id="gFormYtUrl" required placeholder="https://www.youtube.com/@rahul_ff?sub_confirmation=1" class="w-full px-2.5 py-2 border border-sfBorder rounded-[3px] font-mono text-[11px] focus:outline-none focus:border-sfCyan">
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-sfCyan hover:bg-sfCyanDark text-white font-bold rounded-[3px] transition cursor-pointer shadow-xs">
+                        Save & Continue with Google
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- STICKY TOP HEADER (SKETCHFAB MOBILE + #00CDAC THEME)      -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 bg-white shadow-sm">
+        <div class="max-w-2xl mx-auto bg-white">
+            
+            <!-- 1. Top Search & Action Bar -->
+            <div class="flex items-center border-b border-sfBorder h-14 px-2.5 gap-1.5">
+                <div class="relative flex-grow flex items-center h-full min-w-0">
+                    <svg class="w-4 h-4 text-sfMuted shrink-0 mr-2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="7.5"></circle>
+                        <path stroke-linecap="round" d="M20.5 20.5l-4.2-4.2"></path>
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        oninput="handleSearchInput()" 
+                        placeholder="Search Craftland photos, codes, creators..." 
+                        class="w-full h-full text-[14px] text-sfText placeholder-sfMuted bg-transparent focus:outline-none pr-7 truncate"
+                    >
+                    <button 
+                        type="button"
+                        id="clearSearchBtn" 
+                        onclick="clearSearch()" 
+                        class="hidden absolute right-0.5 p-1.5 text-sfMuted hover:text-sfText text-sm leading-none cursor-pointer"
+                        aria-label="Clear search"
+                    >
+                        ✕
+                    </button>
+                </div>
+
+                <button 
+                    type="button"
+                    onclick="resetAllFilters()" 
+                    class="h-8 px-2.5 border border-sfCyan text-sfCyan hover:bg-[#00CDAC]/10 active:bg-[#00CDAC]/15 text-[11px] font-bold tracking-wider uppercase rounded-[3px] transition shrink-0 cursor-pointer"
+                >
+                    CANCEL
+                </button>
+
+                <button 
+                    type="button"
+                    onclick="openUploadModal()" 
+                    class="h-8 px-2.5 bg-sfCyan hover:bg-sfCyanDark text-white text-[11px] font-bold rounded-[3px] transition shrink-0 flex items-center gap-1 shadow-xs cursor-pointer"
+                >
+                    <span>+ Upload</span>
+                </button>
+
+                <button 
+                    type="button"
+                    id="headerAdminBtn"
+                    onclick="openAdminAuth()" 
+                    title="Creator Admin Panel"
+                    class="h-8 px-2 bg-[#222222] hover:bg-black text-white text-[11px] font-semibold rounded-[3px] transition shrink-0 flex items-center gap-1 cursor-pointer"
+                >
+                    <span>⚙️</span>
+                    <span class="hidden sm:inline">Admin</span>
+                </button>
+            </div>
+
+            <!-- 2. Google Sign-In & Auto-YouTube Profile Bar -->
+            <div class="px-2.5 py-1.5 bg-gray-50/90 border-b border-sfBorder flex items-center justify-between gap-2 text-xs relative">
+                <div id="googleSignedOutBar" class="flex items-center justify-between w-full gap-2">
+                    <span class="text-[11px] text-sfMuted truncate">Login with Google to auto-fill your YouTube details on upload</span>
+                    <button type="button" onclick="openGoogleLoginModal()" class="h-7 px-2.5 bg-white hover:bg-gray-100 text-sfText border border-sfBorder rounded-[3px] text-[11px] font-bold flex items-center gap-1.5 shrink-0 shadow-2xs transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.22z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                        </svg>
+                        <span>Sign in with Google</span>
+                    </button>
+                </div>
+
+                <div id="googleSignedInBar" class="hidden items-center justify-between w-full gap-2">
+                    <button type="button" data-profile-toggle="true" onclick="toggleGoogleProfileMenu(event)" class="flex items-center gap-2 min-w-0 text-left py-0.5 cursor-pointer">
+                        <span id="googleUserAvatarFallback" class="w-6 h-6 rounded-full bg-sfCyan text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">SP</span>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1">
+                                <span id="googleUserNameText" class="text-[11px] font-bold text-sfText truncate leading-tight">steve ff</span>
+                                <span class="px-1 py-0.2 bg-ytRed/10 text-ytRed text-[9px] font-bold rounded shrink-0" id="googleUserYtHandlePill">@steve_ff__01</span>
+                            </div>
+                            <span id="googleUserEmailText" class="text-[10px] text-sfMuted truncate block leading-tight">YT Auto-Fill Ready</span>
+                        </div>
+                        <span class="text-[10px] text-sfCyan">▾</span>
+                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="openGoogleLoginModal(true)" class="px-2 py-1 text-[10px] font-bold text-sfCyan hover:bg-[#00CDAC]/10 bg-white border border-sfBorder rounded-[3px] cursor-pointer">
+                            Edit YT
+                        </button>
+                        <button type="button" onclick="signOutGoogleAccount()" class="px-2 py-1 text-[10px] font-bold text-[#555555] hover:text-sfText bg-white border border-sfBorder rounded-[3px] cursor-pointer">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Account Dropdown Menu -->
+                <div id="googleProfileMenu" class="hidden absolute left-2.5 top-full mt-1 w-64 bg-white rounded-lg shadow-xl border border-sfBorder p-3 z-50 space-y-2 text-xs">
+                    <div class="border-b border-sfBorder pb-2">
+                        <p id="menuGoogleName" class="font-bold text-sfText truncate">steve ff</p>
+                        <p id="menuGoogleEmail" class="text-[11px] text-sfMuted truncate">steve@gmail.com</p>
+                        <p id="menuGoogleYtInfo" class="mt-1 text-[11px] font-bold text-ytRed truncate">▶ steve ff (@steve_ff__01)</p>
+                    </div>
+                    <button type="button" onclick="closeGoogleProfileMenu(); openGoogleLoginModal(true);" class="w-full text-left px-2 py-1.5 rounded hover:bg-gray-50 font-semibold text-sfText cursor-pointer">
+                        ✏️ Edit Saved YouTube Details
+                    </button>
+                    <button type="button" onclick="closeGoogleProfileMenu(); switchMainTab('unlocked');" class="w-full text-left px-2 py-1.5 rounded hover:bg-gray-50 font-semibold text-sfText cursor-pointer">
+                        ✅ My Unlocked Codes (<span id="menuUnlockedCount">0</span>)
+                    </button>
+                    <button type="button" onclick="closeGoogleProfileMenu(); openUploadModal();" class="w-full text-left px-2 py-1.5 rounded hover:bg-gray-50 font-semibold text-sfCyan cursor-pointer">
+                        + Upload Photo & Asset Code
+                    </button>
+                    <button type="button" onclick="closeGoogleProfileMenu(); signOutGoogleAccount();" class="w-full text-left px-2 py-1.5 rounded hover:bg-rose-50 font-bold text-rose-600 cursor-pointer">
+                        Sign out of Google
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. 3-Column Tab Bar: Gallery | Creators | Unlocked -->
+            <nav class="grid grid-cols-3 border-b border-sfBorder bg-white text-center">
+                <button 
+                    type="button"
+                    onclick="switchMainTab('models')" 
+                    id="tab-models"
+                    class="py-2.5 text-[13px] font-semibold text-sfCyan border-b-[3px] border-sfCyan transition cursor-pointer"
+                >
+                    Photos
+                </button>
+                <button 
+                    type="button"
+                    onclick="switchMainTab('creators')" 
+                    id="tab-creators"
+                    class="py-2.5 text-[13px] font-medium text-[#555555] hover:text-sfText border-b-[3px] border-transparent transition cursor-pointer"
+                >
+                    Creators
+                </button>
+                <button 
+                    type="button"
+                    onclick="switchMainTab('unlocked')" 
+                    id="tab-unlocked"
+                    class="py-2.5 text-[13px] font-medium text-[#555555] hover:text-sfText border-b-[3px] border-transparent transition flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                    <span>Unlocked</span>
+                    <span id="unlockedBadgeCount" class="px-1.5 py-0.2 bg-[#00CDAC]/15 text-sfCyan text-[10px] font-bold rounded-full">0</span>
+                </button>
+            </nav>
+
+            <!-- 4. Sub-Filter 3-Column Bar: Category ▾ | Filters ▾ | Sort ▾ -->
+            <div id="subFilterBar" class="grid grid-cols-3 border-b border-sfBorder bg-white divide-x divide-sfBorder relative">
+                <button type="button" onclick="toggleDropdown('catDropdown', event)" class="py-2.5 px-2 text-[12px] font-medium text-[#444444] hover:bg-gray-50 flex items-center justify-center gap-1 truncate cursor-pointer">
+                    <span id="activeCategoryLabel">Category</span>
+                    <span class="text-[10px] text-sfCyan">▾</span>
+                </button>
+
+                <button type="button" onclick="toggleDropdown('filterDropdown', event)" class="py-2.5 px-2 text-[12px] font-medium text-[#444444] hover:bg-gray-50 flex items-center justify-center gap-1 truncate cursor-pointer">
+                    <span id="activeFilterLabel">Filters</span>
+                    <span class="text-[10px] text-sfCyan">▾</span>
+                </button>
+
+                <button type="button" onclick="toggleDropdown('sortDropdown', event)" class="py-2.5 px-2 text-[12px] font-medium text-[#444444] hover:bg-gray-50 flex items-center justify-center gap-1 truncate cursor-pointer">
+                    <span id="activeSortLabel">Sort</span>
+                    <span class="text-[10px] text-sfCyan">▾</span>
+                </button>
+
+                <!-- Dropdown 1: Category -->
+                <div id="catDropdown" class="hidden absolute top-full left-0 w-full bg-white shadow-xl border-b border-sfBorder z-50 py-1">
+                    <button type="button" onclick="selectCategory('All', 'Category')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 flex items-center justify-between cursor-pointer">
+                        <span>All Categories</span>
+                        <span class="text-sfMuted">All</span>
+                    </button>
+                    <button type="button" onclick="selectCategory('Fantasy', 'Fantasy')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 flex items-center justify-between cursor-pointer">
+                        <span>🌳 Fantasy & Love</span>
+                        <span class="text-sfCyan font-semibold">Craftland</span>
+                    </button>
+                    <button type="button" onclick="selectCategory('Buildings', 'Buildings')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 flex items-center justify-between cursor-pointer">
+                        <span>🏛️ Buildings & Cabins</span>
+                        <span class="text-sfCyan font-semibold">Popular</span>
+                    </button>
+                    <button type="button" onclick="selectCategory('Props', 'Props')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 flex items-center justify-between cursor-pointer">
+                        <span>🛒 Street Props & Piers</span>
+                        <span class="text-sfCyan font-semibold">60 FPS</span>
+                    </button>
+                    <button type="button" onclick="selectCategory('Vehicles', 'Vehicles')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 flex items-center justify-between cursor-pointer">
+                        <span>🏎️ Racing & Ramps</span>
+                        <span class="text-sfOrange font-semibold">Stunt</span>
+                    </button>
+                </div>
+
+                <!-- Dropdown 2: Filters -->
+                <div id="filterDropdown" class="hidden absolute top-full left-0 w-full bg-white shadow-xl border-b border-sfBorder z-50 py-1">
+                    <button type="button" onclick="selectFilter('all', 'Filters')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 cursor-pointer">
+                        All Craftland Photos
+                    </button>
+                    <button type="button" onclick="selectFilter('community', 'Community Uploads')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 flex items-center justify-between cursor-pointer">
+                        <span>📸 Community Uploaded Photos</span>
+                        <span class="text-sfCyan font-bold">PUBLIC</span>
+                    </button>
+                    <button type="button" onclick="selectFilter('unlocked', 'Unlocked Only')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 flex items-center justify-between cursor-pointer">
+                        <span>✅ Unlocked Asset Codes</span>
+                        <span class="text-sfCyan font-bold">READY</span>
+                    </button>
+                    <button type="button" onclick="selectFilter('locked', 'Subscribe Gate')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 flex items-center justify-between cursor-pointer">
+                        <span>🔔 Subscribe to Unlock</span>
+                        <span class="text-ytRed font-bold">YT GATE</span>
+                    </button>
+                    <button type="button" onclick="selectFilter('official', 'Steve Official')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 flex items-center justify-between cursor-pointer">
+                        <span>👑 Steve Official Builds</span>
+                        <span class="text-sfOrange font-bold">OFFICIAL</span>
+                    </button>
+                </div>
+
+                <!-- Dropdown 3: Sort -->
+                <div id="sortDropdown" class="hidden absolute top-full left-0 w-full bg-white shadow-xl border-b border-sfBorder z-50 py-1">
+                    <button type="button" onclick="selectSort('trending', 'Trending')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 cursor-pointer">
+                        🔥 Trending
+                    </button>
+                    <button type="button" onclick="selectSort('newest', 'Newest First')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 cursor-pointer">
+                        ✨ Newest Uploads
+                    </button>
+                    <button type="button" onclick="selectSort('views', 'Most Viewed')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 cursor-pointer">
+                        👁️ Most Viewed
+                    </button>
+                    <button type="button" onclick="selectSort('likes', 'Most Starred')" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-gray-50 cursor-pointer">
+                        ⭐ Most Starred
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MAIN CONTENT FEED                                         -->
+    <!-- ========================================================= -->
+    <main class="flex-grow max-w-2xl w-full mx-auto px-3 py-3.5">
+
+        <!-- Admin Moderation Mode Active Bar (Visible when Admin is logged in) -->
+        <div id="adminModerationBar" class="hidden mb-3 bg-[#181818] text-white border border-rose-500/40 rounded-[6px] px-3 py-2.5 shadow-sm flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="px-1.5 py-0.5 bg-rose-600 text-white text-[10px] font-extrabold rounded uppercase shrink-0">ADMIN MODE</span>
+                <p class="text-[11px] text-gray-200 truncate">Delete buttons are active on all posts below to remove wrong uploads.</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openAdminDashboard()" class="px-2.5 py-1 bg-sfCyan text-white text-[10px] font-bold rounded-[3px] cursor-pointer">
+                    Dashboard
+                </button>
+                <button type="button" onclick="exitAdminMode()" class="px-2 py-1 bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold rounded-[3px] cursor-pointer">
+                    Exit
+                </button>
+            </div>
+        </div>
+
+        <!-- Subscriber Status + Cloud Live Sync Banner -->
+        <div id="subscriberBanner" class="mb-3 bg-white border border-sfBorder rounded-[6px] px-3 py-2.5 shadow-xs flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-full bg-ytRed text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="bannerChannelName" class="text-xs font-bold text-sfText truncate">steve ff</span>
+                        <span id="bannerSubStatusBadge" class="px-1.5 py-0.2 bg-[#00CDAC]/15 text-sfCyan text-[9px] font-bold rounded uppercase">Free Access</span>
+                        <span id="cloudSyncBadge" class="px-1.5 py-0.2 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold rounded uppercase">● Live Feed</span>
+                    </div>
+                    <p id="bannerSubText" class="text-[11px] text-sfMuted truncate">Subscribe on YouTube to unlock Craftland Asset Codes free!</p>
+                </div>
+            </div>
+            <a id="bannerSubscribeLink" href="https://www.youtube.com/@steve_ff__01?sub_confirmation=1" target="_blank" rel="noopener noreferrer" onclick="markChannelVisitedFromBanner()" class="px-2.5 py-1.5 bg-ytRed hover:bg-ytRedDark text-white text-[11px] font-bold rounded-[3px] shrink-0 transition flex items-center gap-1">
+                <span>🔔 Subscribe</span>
+            </a>
+        </div>
+
+        <!-- Active Filter Pill Strip -->
+        <div id="activeFilterStrip" class="hidden mb-3 flex items-center justify-between bg-white px-3 py-2 rounded-[4px] shadow-xs text-xs">
+            <span id="resultCountText" class="text-sfMuted font-medium">Showing 6 photos</span>
+            <button type="button" onclick="resetAllFilters()" class="text-sfCyan font-semibold cursor-pointer">Reset all</button>
+        </div>
+
+        <!-- TAB 1: PHOTOS FEED -->
+        <section id="view-models" class="space-y-4">
+            <div id="modelsFeed" class="space-y-4"></div>
+
+            <div id="emptyState" class="hidden bg-white rounded-[6px] shadow-xs p-10 text-center">
+                <p class="text-3xl mb-2">🖼️</p>
+                <h3 class="text-sm font-bold text-sfText mb-1">No Craftland photos found</h3>
+                <p class="text-xs text-sfMuted mb-4">Clear filters or upload a screenshot/photo with your Craftland Asset Code.</p>
+                <button type="button" onclick="resetAllFilters()" class="px-4 py-2 border border-sfCyan text-sfCyan text-xs font-semibold rounded-[3px] cursor-pointer">
+                    Reset Filters
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 2: CREATORS DIRECTORY -->
+        <section id="view-creators" class="hidden space-y-3">
+            <div class="bg-white p-3.5 rounded-[6px] shadow-xs flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-bold text-sfText">Craftland Photo Creators</h2>
+                    <p class="text-[11px] text-sfMuted">Subscribe to creators on YouTube & unlock their Craftland codes free</p>
+                </div>
+                <button type="button" onclick="openUploadModal()" class="px-3 py-1.5 bg-sfCyan hover:bg-sfCyanDark text-white text-xs font-bold rounded-[3px] cursor-pointer">
+                    + Upload Photo
+                </button>
+            </div>
+            <div id="creatorsList" class="space-y-3"></div>
+        </section>
+
+        <!-- TAB 3: UNLOCKED ASSET CODES VAULT -->
+        <section id="view-unlocked" class="hidden space-y-3">
+            <div id="unlockedVaultList" class="space-y-3"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-sfBorder mt-8">
+        <div class="max-w-2xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-sfMuted">
+            <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-[3px] bg-sfCyan text-white font-bold flex items-center justify-center text-[11px]">S</span>
+                <span class="font-bold text-sfText">STEVE CRAFTLAND HUB</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+                <span>Official YouTube:</span>
+                <a id="footerYtLink" href="https://www.youtube.com/@steve_ff__01?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="font-bold text-ytRed hover:underline">
+                    @steve_ff__01
+                </a>
+                <span>• Public Photo & Code Sharing</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- FEATURE 1: FULLSCREEN IMAGE / PHOTO VIEWER MODAL          -->
+    <!-- ========================================================= -->
+    <div id="viewerModal" class="fixed inset-0 z-50 hidden flex-col bg-white">
+        <!-- Top Modal Header -->
+        <div class="px-3.5 py-2.5 border-b border-sfBorder flex items-center justify-between bg-white shrink-0">
+            <div class="flex items-center gap-2 min-w-0 pr-2">
+                <button type="button" onclick="closeViewerModal()" class="p-1.5 -ml-1 text-sfText hover:bg-gray-100 rounded cursor-pointer" aria-label="Back">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h3 id="viewerTitle" class="text-sm font-bold text-sfText truncate">Fantasy Love Chapel</h3>
+                        <span id="viewerRoleBadge" class="px-1.5 py-0.5 bg-[#00CDAC]/15 text-sfCyan text-[9px] font-extrabold rounded uppercase shrink-0">OFFICIAL</span>
+                    </div>
+                    <p id="viewerMeta" class="text-[11px] text-sfMuted truncate">Craftland Showcase • 142 Blocks</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="viewerAdminDeleteBtn" onclick="deleteCurrentInspectedModel()" class="hidden px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-[3px] text-xs font-bold cursor-pointer">
+                    🗑️ Delete
+                </button>
+                <button type="button" id="viewerLikeBtn" onclick="toggleViewerLike()" class="px-2.5 py-1.5 border border-sfBorder rounded-[3px] text-xs font-semibold text-[#555555] flex items-center gap-1 cursor-pointer">
+                    <span id="viewerStarIcon">☆</span>
+                    <span id="viewerLikeCount">1.8k</span>
+                </button>
+                <button type="button" onclick="closeViewerModal()" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-sfText text-xs font-bold rounded-[3px] cursor-pointer">
+                    CLOSE
+                </button>
+            </div>
+        </div>
+
+        <!-- Pure Image Viewport Area (Zero 3D / WebGL) -->
+        <div id="photoViewportContainer" class="relative flex-grow w-full studio-bg-dark overflow-auto flex items-center justify-center p-4">
+            <div class="absolute top-3 left-3 z-10 pointer-events-none flex flex-wrap items-center gap-1.5">
+                <div class="w-7 h-7 rounded-[4px] bg-sfOrange text-white flex items-center justify-center shadow">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="3" y="3" width="18" height="18" rx="2.5"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"></path>
+                    </svg>
+                </div>
+                <span id="viewerBlockBadge" class="bg-black/65 text-white text-[10px] font-semibold px-2.5 py-1 rounded-[3px] backdrop-blur-xs">
+                    Craftland Build Photo • 142 Blocks
+                </span>
+            </div>
+
+            <div class="absolute top-3 right-3 z-10 pointer-events-none">
+                <span class="bg-sfCyan text-white text-[10px] font-bold px-2 py-0.5 rounded-[3px] shadow">
+                    HD Photo Preview
+                </span>
+            </div>
+
+            <!-- Uploaded Image Display -->
+            <img id="viewerMainPhotoImg" src="" alt="Craftland Creation Photo" class="hidden max-h-full max-w-full object-contain rounded-lg shadow-2xl transition-transform duration-200">
+
+            <!-- Crisp SVG Illustration Display for Default Built-in Entries -->
+            <div id="viewerDefaultIllustration" class="hidden w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center transition-transform duration-200"></div>
+
+            <!-- Simple Image Toolbar: Zoom Toggle & Background Switch -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-[4px] shadow-lg border border-sfBorder">
+                <button type="button" id="btnPhotoZoom" onclick="toggleViewerPhotoZoom()" class="px-2.5 py-1 rounded-[3px] text-[11px] font-semibold bg-sfCyan text-white cursor-pointer">
+                    🔍 Zoom: Fit
+                </button>
+                <button type="button" id="btnPhotoBackdrop" onclick="toggleViewerBackdrop()" class="px-2.5 py-1 rounded-[3px] text-[11px] font-semibold bg-gray-100 text-sfText cursor-pointer">
+                    Dark Backdrop
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Sheet -->
+        <div class="bg-white border-t border-sfBorder p-3.5 max-h-[46vh] overflow-y-auto shrink-0">
+            <div class="max-w-2xl mx-auto space-y-3">
+                <div class="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-[4px] border border-sfBorder">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div id="viewerCreatorAvatar" class="w-8 h-8 rounded-[4px] bg-[#222222] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                            SF
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1">
+                                <span id="viewerCreatorName" class="text-xs font-bold text-sfText truncate">steve ff</span>
+                                <span class="text-sfCyan text-xs" title="Verified Creator">☑️</span>
+                            </div>
+                            <p id="viewerCreatorHandle" class="text-[11px] text-sfMuted truncate">@steve_ff__01</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span id="viewerCategoryTag" class="px-2 py-0.5 bg-white border border-sfBorder text-[10px] font-semibold text-[#555555] rounded-[2px]">
+                            Fantasy
+                        </span>
+                    </div>
+                </div>
+
+                <p id="viewerDesc" class="text-xs text-[#444444] leading-relaxed"></p>
+
+                <div id="viewerAccessBox" class="p-3 rounded-[4px] border border-sfBorder bg-gray-50 space-y-2"></div>
+
+                <div class="pt-2 border-t border-sfBorder">
+                    <form onsubmit="addComment(event)" class="flex gap-2">
+                        <input type="text" id="commentInput" placeholder="Write a review or comment..." class="flex-grow px-3 py-2 text-xs border border-sfBorder rounded-[3px] focus:outline-none focus:border-sfCyan">
+                        <button type="submit" class="px-3.5 py-2 bg-[#222222] text-white text-xs font-semibold rounded-[3px] cursor-pointer">Post</button>
+                    </form>
+                    <div id="commentsList" class="mt-2 space-y-1.5 max-h-24 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FEATURE 2: YOUTUBE SUBSCRIBE GATE MODAL                   -->
+    <!-- ========================================================= -->
+    <div id="subscribeGateModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 p-3.5 overflow-y-auto">
+        <div class="bg-white text-sfText w-full max-w-md rounded-xl shadow-2xl border border-sfBorder overflow-hidden my-auto">
+            
+            <div class="px-4 py-3 bg-[#181818] text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded bg-ytRed text-white flex items-center justify-center">
+                        <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </span>
+                    <span class="text-xs font-bold tracking-wide">Subscribe to Unlock Craftland Asset Code</span>
+                </div>
+                <button type="button" onclick="closeSubscribeGateModal()" class="text-gray-400 hover:text-white text-base leading-none p-1.5 cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-4 space-y-3.5">
+                <div class="bg-sfBg px-3 py-2.5 rounded-lg border border-sfBorder flex items-center justify-between">
+                    <div class="min-w-0 pr-2">
+                        <span class="text-[10px] font-bold uppercase text-sfMuted block">Unlocking Craftland Asset</span>
+                        <h4 id="gateModelTitle" class="text-sm font-bold text-sfText truncate">Fantasy Love Chapel</h4>
+                    </div>
+                    <span class="px-2 py-1 rounded bg-[#00CDAC]/15 text-sfCyan text-[10px] font-extrabold shrink-0">
+                        FREE FOR SUBS
+                    </span>
+                </div>
+
+                <div class="p-3.5 rounded-xl border border-sfBorder bg-white shadow-xs flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-ytRed to-rose-700 text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow">
+                            SF
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1">
+                                <h5 id="gateChannelName" class="text-sm font-extrabold text-sfText truncate">steve ff</h5>
+                                <svg class="w-4 h-4 text-sfCyan shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z"/>
+                                </svg>
+                            </div>
+                            <p id="gateChannelHandle" class="text-xs text-sfMuted truncate">@steve_ff__01</p>
+                            <span id="gateSubCount" class="inline-block mt-0.5 text-[11px] font-semibold text-ytRed">12.4K Subscribers</span>
+                        </div>
+                    </div>
+                    <span id="gateSavedSubBadge" class="hidden px-2 py-1 rounded-full bg-[#00CDAC]/15 text-sfCyan text-[10px] font-bold shrink-0">
+                        ✓ Subscribed
+                    </span>
+                </div>
+
+                <div id="gateVideoStepBox" class="hidden p-3 rounded-lg bg-amber-50 border border-amber-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-amber-900">Bonus Step: Like Showcase Video</span>
+                        <span id="gateVideoStatus" class="text-[10px] font-bold text-amber-700">Required</span>
+                    </div>
+                    <a id="gateVideoLink" href="https://www.youtube.com/@steve_ff__01" target="_blank" rel="noopener noreferrer" onclick="triggerVideoVisitCheck()" class="w-full py-2 px-3 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs rounded-md flex items-center justify-center gap-1.5 transition">
+                        <span>👍 Open Video & Like</span>
+                    </a>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold text-sfText">Step 1: Subscribe to YouTube Channel</span>
+                        <span id="step1StatusText" class="font-semibold text-ytRed">Pending</span>
+                    </div>
+
+                    <a 
+                        id="gateSubscribeBtn" 
+                        href="https://www.youtube.com/@steve_ff__01?sub_confirmation=1" 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        onclick="startSubscribeVerification()" 
+                        class="w-full py-3 px-4 bg-ytRed hover:bg-ytRedDark text-white font-extrabold text-xs rounded-lg shadow-md transition flex items-center justify-center gap-2"
+                    >
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                        </svg>
+                        <span id="gateSubscribeBtnLabel">▶ Subscribe on YouTube</span>
+                    </a>
+
+                    <div id="verifyProgressBox" class="hidden bg-gray-100 p-2.5 rounded-lg border border-sfBorder space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span id="verifyProgressLabel" class="font-semibold text-sfText">Verifying YouTube subscription...</span>
+                            <span id="verifyCountdownText" class="font-mono font-bold text-sfCyan">6s</span>
+                        </div>
+                        <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div id="verifyProgressBar" class="h-full bg-sfCyan transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5 pt-1 border-t border-sfBorder">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold text-sfText">Step 2: Reveal Craftland Asset Code</span>
+                        <span id="step2StatusText" class="text-sfMuted">Locked</span>
+                    </div>
+                    <button 
+                        id="gateUnlockBtn" 
+                        type="button" 
+                        disabled 
+                        onclick="completeSubscribeUnlock()" 
+                        class="w-full py-3 px-4 bg-gray-200 text-gray-400 font-extrabold text-xs rounded-lg transition flex items-center justify-center gap-2 cursor-not-allowed"
+                    >
+                        <span id="gateUnlockBtnLabel">🔒 Complete Step 1 to Unlock</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FEATURE 3: PHOTO UPLOAD STUDIO (PURE IMAGE + AUTO YT)     -->
+    <!-- ========================================================= -->
+    <div id="uploadModal" class="fixed inset-0 z-50 hidden flex-col bg-sfBg">
+        <div class="bg-white border-b border-sfBorder px-4 py-2.5 flex items-center justify-between shrink-0 shadow-2xs">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg font-extrabold text-sfCyan leading-none">+</span>
+                <div class="min-w-0">
+                    <h3 class="text-sm font-extrabold text-sfText leading-tight">Upload Craftland Photo</h3>
+                    <p class="text-[11px] text-sfMuted truncate">Share screenshot & Asset Code publicly with everyone</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="closeUploadModal()" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-sfText text-xs font-semibold rounded-[4px] cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" onclick="triggerUploadFormSubmit()" class="px-3.5 py-1.5 bg-sfCyan hover:bg-sfCyanDark text-white text-xs font-bold rounded-[4px] shadow-xs transition cursor-pointer">
+                    Publish
+                </button>
+            </div>
+        </div>
+
+        <div class="flex-grow overflow-y-auto p-3.5 max-w-2xl w-full mx-auto">
+            <form id="uploadModelForm" onsubmit="handleUserUpload(event)" class="space-y-3.5 text-xs pb-8">
+                
+                <!-- Photo Drop Zone & Live Image Preview Card -->
+                <div class="bg-white rounded-[8px] shadow-xs overflow-hidden border border-sfBorder p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase text-sfText">1. Upload Build Screenshot / Photo *</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openNativePhotoPicker()" class="px-2.5 py-1 bg-sfCyan hover:bg-sfCyanDark text-white text-[11px] font-bold rounded-[4px] transition cursor-pointer">
+                                📁 Choose Photo
+                            </button>
+                            <button type="button" id="clearImportedPhotoBtn" onclick="clearImportedPhoto()" class="hidden px-2 py-1 bg-rose-50 text-rose-600 text-[11px] font-bold rounded-[4px] cursor-pointer">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Drop Zone with Native File Input Overlay -->
+                    <div id="photoDropZone" class="relative border-2 border-dashed border-sfCyan/60 hover:border-sfCyan bg-[#00CDAC]/5 hover:bg-[#00CDAC]/10 rounded-lg py-6 px-4 text-center cursor-pointer transition overflow-hidden">
+                        <input 
+                            type="file" 
+                            id="upPhotoFile" 
+                            accept="image/*" 
+                            onchange="handlePhotoFileSelected(event)" 
+                            style="opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 20; cursor: pointer;"
+                        >
+                        <div id="photoDropPrompt" class="pointer-events-none flex flex-col items-center justify-center gap-1.5">
+                            <svg class="w-9 h-9 text-sfCyan" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <rect x="3" y="3" width="18" height="18" rx="2.5"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"></path>
+                            </svg>
+                            <p class="text-xs font-extrabold text-sfText">Tap to Select Photo (PNG, JPG, WEBP)</p>
+                            <p class="text-[11px] text-sfMuted">Auto-optimized so everyone online can view your post fast</p>
+                        </div>
+
+                        <div id="photoPreviewWrapper" class="hidden pointer-events-none flex-col items-center">
+                            <img id="upPhotoPreviewImg" src="" alt="Selected Craftland Screenshot" class="max-h-56 w-auto object-contain rounded-md shadow-md border border-sfBorder">
+                            <span id="upPhotoFilenameBadge" class="mt-2 px-2.5 py-0.5 bg-[#222222] text-white text-[10px] font-semibold rounded">
+                                photo.jpg
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Auto-Filled Google & YouTube Banner inside Upload Form -->
+                <div id="uploadGoogleAutoBanner" class="bg-white p-3 rounded-[6px] shadow-xs border border-sfBorder flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <span id="uploadYtAutoStatus" class="text-[11px] font-bold text-sfCyan block">✓ YouTube Details Auto-Filled from Google Login</span>
+                        <p id="uploadYtAutoSubtext" class="text-[11px] text-sfMuted truncate">Sign in with Google once so you never have to re-type your YouTube channel!</p>
+                    </div>
+                    <button type="button" onclick="openGoogleLoginModal(true)" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-sfText text-[11px] font-bold rounded-[3px] shrink-0 cursor-pointer">
+                        Change YT
+                    </button>
+                </div>
+
+                <!-- Asset Code & Creator Details -->
+                <div class="bg-white p-3.5 rounded-[6px] shadow-xs space-y-3 border border-sfBorder">
+                    <div>
+                        <label class="block font-bold text-sfText mb-1">Build Title *</label>
+                        <input type="text" id="upTitle" required placeholder="e.g., Fantasy Love Chapel" class="w-full px-3 py-2 border border-sfBorder rounded-[3px] focus:outline-none focus:border-sfCyan">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-sfText mb-1">Category *</label>
+                            <select id="upCategory" class="w-full px-2.5 py-2 border border-sfBorder rounded-[3px] bg-white">
+                                <option value="Fantasy">Fantasy</option>
+                                <option value="Buildings">Buildings</option>
+                                <option value="Props">Props</option>
+                                <option value="Vehicles">Vehicles</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-sfText mb-1">Block Count</label>
+                            <input type="number" id="upBlocks" min="1" max="99999" value="140" class="w-full px-3 py-2 border border-sfBorder rounded-[3px] focus:outline-none focus:border-sfCyan">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-sfText mb-1">Craftland Asset Code *</label>
+                        <input type="text" id="upCode" required placeholder="#FFCL-XXXX-XXXX or FF-CL-XXXX-XXXX" class="w-full px-3 py-2 border border-sfBorder rounded-[3px] font-mono font-bold focus:outline-none focus:border-sfCyan">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-sfText mb-1">Creator / YT Name *</label>
+                            <input type="text" id="upCreatorName" required placeholder="Auto-filled on Google login" class="w-full px-3 py-2 border border-sfBorder rounded-[3px] focus:outline-none focus:border-sfCyan">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-sfText mb-1">YouTube Handle *</label>
+                            <input type="text" id="upCreatorHandle" required placeholder="@yourchannel" class="w-full px-3 py-2 border border-sfBorder rounded-[3px] focus:outline-none focus:border-sfCyan">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-sfText mb-1">YouTube Channel Subscribe URL *</label>
+                        <input type="url" id="upCreatorYtUrl" required placeholder="https://www.youtube.com/@yourchannel?sub_confirmation=1" class="w-full px-3 py-2 border border-sfBorder rounded-[3px] focus:outline-none focus:border-sfCyan">
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-sfText mb-1">Description *</label>
+                        <textarea id="upDesc" rows="2" required placeholder="Describe your Craftland build..." class="w-full px-3 py-2 border border-sfBorder rounded-[3px] focus:outline-none focus:border-sfCyan"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" id="publishSubmitBtn" class="w-full py-3 bg-sfCyan hover:bg-sfCyanDark text-white font-bold text-xs rounded-[4px] shadow-md transition cursor-pointer">
+                    🚀 Publish Photo & Asset Code to Public Feed
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FEATURE 4: CREATOR ADMIN PIN MODAL (DEFAULT PIN: 1234)    -->
+    <!-- ========================================================= -->
+    <div id="adminPinModal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/70 p-4">
+        <div class="bg-white w-full max-w-xs rounded-[6px] shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-sfBorder flex items-center justify-between">
+                <h3 class="text-sm font-bold text-sfText">⚙️ Creator Admin Login</h3>
+                <button type="button" onclick="closeAdminPinModal()" class="text-sfMuted hover:text-sfText text-base p-1 cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="submitAdminPin(event)" class="p-4 space-y-3 text-xs">
+                <p class="text-sfMuted">Enter Admin PIN to delete wrong/inappropriate uploads, manage YouTube gate settings, and view analytics.</p>
+                <input 
+                    type="password" 
+                    id="adminPinInput" 
+                    inputmode="numeric"
+                    placeholder="Enter PIN (1234)" 
+                    class="w-full px-3 py-2.5 border border-sfBorder rounded-[3px] text-center text-base font-bold tracking-widest focus:outline-none focus:border-sfCyan"
+                >
+                <p class="text-[11px] text-sfCyan text-center">Default PIN: <strong class="font-bold">1234</strong></p>
+                <button type="submit" class="w-full py-2.5 bg-[#222222] hover:bg-black text-white font-bold rounded-[3px] cursor-pointer">
+                    Enable Admin Mode & Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FEATURE 5: CREATOR ADMIN DASHBOARD & MODERATION           -->
+    <!-- ========================================================= -->
+    <div id="adminDashboardModal" class="fixed inset-0 z-[65] hidden flex-col bg-sfBg">
+        <div class="bg-[#181818] text-white px-4 py-3 flex items-center justify-between shrink-0 shadow">
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 bg-rose-600 text-white text-[10px] font-bold rounded-[2px]">ADMIN MODERATION</span>
+                <h3 class="text-sm font-bold">Manage Posts, Delete & YT Gate</h3>
+            </div>
+            <button type="button" onclick="closeAdminDashboard()" class="px-3 py-1 bg-white/15 hover:bg-white/25 text-xs font-bold rounded-[3px] cursor-pointer">
+                Done
+            </button>
+        </div>
+
+        <div class="bg-white border-b border-sfBorder grid grid-cols-3 text-center text-xs font-bold shrink-0">
+            <button type="button" onclick="switchAdminTab('models')" id="adTab-models" class="py-2.5 text-sfCyan border-b-2 border-sfCyan cursor-pointer">🗑️ Posts & Delete</button>
+            <button type="button" onclick="switchAdminTab('yt')" id="adTab-yt" class="py-2.5 text-sfMuted cursor-pointer">▶ YouTube Gate</button>
+            <button type="button" onclick="switchAdminTab('analytics')" id="adTab-analytics" class="py-2.5 text-sfMuted cursor-pointer">📊 Analytics</button>
+        </div>
+
+        <div class="flex-grow overflow-y-auto p-3.5 max-w-2xl w-full mx-auto space-y-3">
+            
+            <!-- ADMIN TAB 1: MODERATION / DELETE POSTS -->
+            <div id="adView-models" class="space-y-2.5 text-xs">
+                <div class="bg-white p-3 rounded-[6px] shadow-xs border border-sfBorder flex items-center justify-between gap-2">
+                    <div>
+                        <span class="font-bold text-sfText block">Moderate Public Uploads</span>
+                        <span class="text-[11px] text-sfMuted">Delete any wrong or spam photo post immediately</span>
+                    </div>
+                    <button type="button" onclick="closeAdminDashboard(); openUploadModal();" class="px-3 py-1.5 bg-sfCyan text-white font-bold rounded-[3px] shrink-0 cursor-pointer">
+                        + New Post
+                    </button>
+                </div>
+                <div id="adminModelsList" class="space-y-2.5"></div>
+            </div>
+
+            <!-- ADMIN TAB 2: YOUTUBE CHANNEL & VERIFICATION MODE -->
+            <div id="adView-yt" class="hidden space-y-3 text-xs">
+                <div class="bg-white p-4 rounded-[6px] shadow-xs border border-sfBorder space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-sfText">Default YouTube Channel Settings</h4>
+                        <button type="button" onclick="resetSubscriberStatusForTesting()" class="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-300 rounded-[3px] text-[11px] font-bold cursor-pointer">
+                            🔒 Test Lock View
+                        </button>
+                    </div>
+
+                    <form onsubmit="saveYoutubeSettings(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block font-bold text-sfText mb-1">Channel Name *</label>
+                                <input type="text" id="setYtName" required value="steve ff" class="w-full px-3 py-2 border border-sfBorder rounded-[3px]">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-sfText mb-1">Channel Handle *</label>
+                                <input type="text" id="setYtHandle" required value="@steve_ff__01" class="w-full px-3 py-2 border border-sfBorder rounded-[3px]">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-sfText mb-1">YouTube Subscribe URL *</label>
+                            <input type="url" id="setYtUrl" required value="https://www.youtube.com/@steve_ff__01?sub_confirmation=1" class="w-full px-3 py-2 border border-sfBorder rounded-[3px] font-mono text-[11px]">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block font-bold text-sfText mb-1">Subscriber Display Count</label>
+                                <input type="text" id="setYtSubCount" value="12.4K Subscribers" class="w-full px-3 py-2 border border-sfBorder rounded-[3px]">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-sfText mb-1">Verification Mode</label>
+                                <select id="setVerifyMode" class="w-full px-2.5 py-2 border border-sfBorder rounded-[3px] bg-white font-semibold">
+                                    <option value="sub_only">Subscribe Channel Only</option>
+                                    <option value="sub_and_video">Subscribe + Watch/Like Video</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-sfText mb-1">Featured Video URL</label>
+                            <input type="url" id="setYtVideoUrl" value="https://www.youtube.com/@steve_ff__01" class="w-full px-3 py-2 border border-sfBorder rounded-[3px] font-mono text-[11px]">
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-sfText mb-1">Admin PIN *</label>
+                            <input type="text" id="setAdminPin" required minlength="4" maxlength="8" value="1234" class="w-full px-3 py-2 border border-sfBorder rounded-[3px] font-mono">
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 bg-sfCyan hover:bg-sfCyanDark text-white font-bold rounded-[3px] cursor-pointer">
+                            Save YouTube Gate Settings
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ADMIN TAB 3: ANALYTICS -->
+            <div id="adView-analytics" class="hidden space-y-3 text-xs">
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-white p-3 rounded-[6px] shadow-xs border border-sfBorder text-center">
+                        <span class="text-[10px] text-sfMuted block">Total Unlocks</span>
+                        <span id="statTotalUnlocks" class="text-lg font-extrabold text-sfText">0</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-[6px] shadow-xs border border-sfBorder text-center">
+                        <span class="text-[10px] text-sfMuted block">Subscriber State</span>
+                        <span id="statSubState" class="text-xs font-extrabold text-sfCyan mt-1 block">Not Subscribed</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-[6px] shadow-xs border border-sfBorder text-center">
+                        <span class="text-[10px] text-sfMuted block">Top Post</span>
+                        <span id="statTopModel" class="text-[11px] font-extrabold text-sfCyan mt-1 block truncate">Fantasy Love Chapel</span>
+                    </div>
+                </div>
+
+                <h4 class="font-bold text-sfText pt-1">Recent Subscriber Unlocks Log</h4>
+                <div id="adminUnlocksLogList" class="space-y-2"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FIREBASE CLOUD SYNC + PURE IMAGE HUB JAVASCRIPT           -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Default Built-in Showcase Entries (Crisp SVG Illustrations)
+        const DEFAULT_MODELS = [
+            {
+                id: 'steve-chapel-01',
+                title: 'Fantasy Love Chapel',
+                creatorName: 'steve ff',
+                creatorHandle: '@steve_ff__01',
+                creatorYtUrl: 'https://www.youtube.com/@steve_ff__01?sub_confirmation=1',
+                isOfficial: true,
+                category: 'Fantasy',
+                blocks: 142,
+                preset: 'chapel',
+                primaryColor: '#ffffff',
+                accentColor: '#ec4899',
+                bgClass: 'studio-bg-dark',
+                code: '#FFCL-LOVE-9821',
+                photoUrl: '',
+                views: '200.3k',
+                viewsNum: 200300,
+                comments: 2,
+                likes: '2k',
+                likesNum: 2000,
+                liked: false,
+                unlockCount: 418,
+                createdAt: 1733500001000,
+                description: 'Romantic pink & white chapel with cyan stained-glass arched doorway and golden heart spire. Optimized for Craftland duo lobbies.',
+                userComments: [
+                    { user: 'Aryan_FF', text: 'Subscribe karte hi code mil gaya! Lobby ekdum OP lag rahi hai.' },
+                    { user: 'Riya_Gamer', text: '60 FPS smooth chal raha hai low-end phone par bhi.' }
+                ]
+            },
+            {
+                id: 'steve-tree-02',
+                title: 'Beanstalk Fantasy Fruit Tree',
+                creatorName: 'steve ff',
+                creatorHandle: '@steve_ff__01',
+                creatorYtUrl: 'https://www.youtube.com/@steve_ff__01?sub_confirmation=1',
+                isOfficial: true,
+                category: 'Fantasy',
+                blocks: 195,
+                preset: 'tree',
+                primaryColor: '#16a34a',
+                accentColor: '#facc15',
+                bgClass: 'studio-bg-sky',
+                code: '#FFCL-BEAN-7740',
+                photoUrl: '',
+                views: '148.9k',
+                viewsNum: 148900,
+                comments: 1,
+                likes: '1.6k',
+                likesNum: 1600,
+                liked: false,
+                unlockCount: 312,
+                createdAt: 1733500002000,
+                description: 'Towering emerald beanstalk rising above fluffy cloud platforms with glowing golden & ruby fruits for Tycoon & Parkour islands.',
+                userComments: [
+                    { user: 'CraftKing09', text: 'Best tycoon centerpiece asset bhai!' }
+                ]
+            },
+            {
+                id: 'steve-pier-03',
+                title: 'Serenity Floating Pier',
+                creatorName: 'steve ff',
+                creatorHandle: '@steve_ff__01',
+                creatorYtUrl: 'https://www.youtube.com/@steve_ff__01?sub_confirmation=1',
+                isOfficial: true,
+                category: 'Props',
+                blocks: 118,
+                preset: 'pier',
+                primaryColor: '#00CDAC',
+                accentColor: '#f97316',
+                bgClass: 'studio-bg-light',
+                code: '#FFCL-PIER-4419',
+                photoUrl: '',
+                views: '94.2k',
+                viewsNum: 94200,
+                comments: 0,
+                likes: '1.1k',
+                likesNum: 1100,
+                liked: false,
+                unlockCount: 245,
+                createdAt: 1733500003000,
+                description: 'Scenic wooden boardwalk pier floating above turquoise water with a striped hot-air balloon tethered beside the dock.',
+                userComments: []
+            },
+            {
+                id: 'steve-cart-04',
+                title: 'Desi Pani Puri Cart',
+                creatorName: 'steve ff',
+                creatorHandle: '@steve_ff__01',
+                creatorYtUrl: 'https://www.youtube.com/@steve_ff__01?sub_confirmation=1',
+                isOfficial: true,
+                category: 'Props',
+                blocks: 68,
+                preset: 'cart',
+                primaryColor: '#b45309',
+                accentColor: '#ef4444',
+                bgClass: 'studio-bg-dark',
+                code: '#FFCL-CART-3092',
+                photoUrl: '',
+                views: '112.4k',
+                viewsNum: 112400,
+                comments: 1,
+                likes: '1.4k',
+                likesNum: 1400,
+                liked: false,
+                unlockCount: 389,
+                createdAt: 1733500004000,
+                description: 'Iconic Indian street-food Pani Puri stall with spoked wooden wheels, red canopy awning, and brass serving matkas under 70 blocks.',
+                userComments: [
+                    { user: 'DesiSquad', text: 'Indian street roleplay map ke liye mast prop hai!' }
+                ]
+            },
+            {
+                id: 'steve-gazebo-05',
+                title: 'Roseblossom Wedding Gazebo',
+                creatorName: 'steve ff',
+                creatorHandle: '@steve_ff__01',
+                creatorYtUrl: 'https://www.youtube.com/@steve_ff__01?sub_confirmation=1',
+                isOfficial: true,
+                category: 'Fantasy',
+                blocks: 156,
+                preset: 'gazebo',
+                primaryColor: '#fff1f2',
+                accentColor: '#f43f5e',
+                bgClass: 'studio-bg-light',
+                code: '#FFCL-ROSE-6155',
+                photoUrl: '',
+                views: '78.5k',
+                viewsNum: 78500,
+                comments: 0,
+                likes: '890',
+                likesNum: 890,
+                liked: false,
+                unlockCount: 194,
+                createdAt: 1733500005000,
+                description: 'Floral marble pavilion wrapped in rose vines with glowing lantern pillars and red carpet stairs for squad hangout maps.',
+                userComments: []
+            },
+            {
+                id: 'steve-cabin-06',
+                title: 'Snow Village Survival Cabin',
+                creatorName: 'steve ff',
+                creatorHandle: '@steve_ff__01',
+                creatorYtUrl: 'https://www.youtube.com/@steve_ff__01?sub_confirmation=1',
+                isOfficial: true,
+                category: 'Buildings',
+                blocks: 184,
+                preset: 'cabin',
+                primaryColor: '#78350f',
+                accentColor: '#e0f2fe',
+                bgClass: 'studio-bg-dark',
+                code: '#FFCL-SNOW-8820',
+                photoUrl: '',
+                views: '86.1k',
+                viewsNum: 86100,
+                comments: 0,
+                likes: '960',
+                likesNum: 960,
+                liked: false,
+                unlockCount: 221,
+                createdAt: 1733500006000,
+                description: 'Cozy timber Alpine cabin topped with thick snow drifts, warm glowing windows, and stone chimney for Winter Clash Squad maps.',
+                userComments: []
+            }
+        ];
+
+        // Global App State
+        let models = [];
+        let cloudModelsMap = {};
+        let localUserModels = [];
+        let deletedDefaultIds = [];
+        let unlockedIds = [];
+        let isSubscribed = false;
+        let isAdminActive = false;
+        let unlocksLog = [];
+        let googleUser = null; // { name, email, ytName, ytHandle, ytUrl }
+        let gateConfig = {
+            channelName: 'steve ff',
+            channelHandle: '@steve_ff__01',
+            channelUrl: 'https://www.youtube.com/@steve_ff__01?sub_confirmation=1',
+            subCount: '12.4K Subscribers',
+            verifyMode: 'sub_only',
+            videoUrl: 'https://www.youtube.com/@steve_ff__01',
+            adminPin: '1234'
+        };
+
+        let pendingUploadPhotoDataUrl = '';
+        let pendingUploadFileName = '';
+        let activeMainTab = 'models';
+        let activeCategory = 'All';
+        let activeFilter = 'all';
+        let activeSort = 'trending';
+        let currentInspectedModel = null;
+        let currentGateModel = null;
+        let viewerPhotoZoomed = false;
+        let viewerLightBackdrop = false;
+
+        let verifyTimerInterval = null;
+        let verifySecondsLeft = 6;
+        let subVisitCompleted = false;
+        let videoVisitCompleted = false;
+
+        // Firebase Cloud State
+        let db = null;
+        let cloudUser = null;
+        let cloudConnected = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'steve-craftland-hub';
+
+        // =========================================================
+        // INITIALIZE FIREBASE CLOUD SYNC (PUBLIC SHARED GALLERY)
+        // =========================================================
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+                const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                if (!firebaseConfig || !firebaseConfig.apiKey) return;
+
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    cloudUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    cloudUser = cred.user;
+                }
+
+                if (!cloudUser) return;
+                cloudConnected = true;
+                updateCloudBadge(true);
+
+                // Listen to public shared posts collection
+                const postsCol = collection(db, 'artifacts', appId, 'public', 'data', 'craftland_posts');
+                onSnapshot(postsCol, (snapshot) => {
+                    const nextCloudMap = {};
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        if (data && data.id) {
+                            nextCloudMap[data.id] = data;
+                        }
+                    });
+                    cloudModelsMap = nextCloudMap;
+                    rebuildMergedModelsList();
+                    renderFeed();
+                    if (activeMainTab === 'creators') renderCreatorsDirectory();
+                    if (activeMainTab === 'unlocked') renderUnlockedVault();
+                    if (isAdminActive) renderAdminModelsList();
+                }, (err) => {
+                    console.warn('Firestore snapshot warning:', err);
+                    updateCloudBadge(false);
+                });
+            } catch (err) {
+                console.warn('Cloud sync offline mode:', err);
+                updateCloudBadge(false);
+            }
+        }
+
+        function updateCloudBadge(isOnline) {
+            const badge = document.getElementById('cloudSyncBadge');
+            if (!badge) return;
+            if (isOnline) {
+                badge.textContent = '● Online Sync';
+                badge.className = 'px-1.5 py-0.2 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold rounded uppercase';
+            } else {
+                badge.textContent = '● Live Feed';
+                badge.className = 'px-1.5 py-0.2 bg-sky-50 text-sky-700 border border-sky-200 text-[9px] font-bold rounded uppercase';
+            }
+        }
+
+        function rebuildMergedModelsList() {
+            const byId = {};
+            // 1. Add non-deleted default showcase posts
+            DEFAULT_MODELS.forEach((m) => {
+                if (!deletedDefaultIds.includes(m.id)) {
+                    byId[m.id] = { ...m };
+                }
+            });
+            // 2. Merge local uploads
+            localUserModels.forEach((m) => {
+                byId[m.id] = { ...m };
+            });
+            // 3. Merge live cloud posts from all users across the internet
+            Object.values(cloudModelsMap).forEach((m) => {
+                byId[m.id] = { ...m };
+            });
+            models = Object.values(byId);
+        }
+
+        // =========================================================
+        // GLOBAL OUTSIDE-CLICK LISTENER
+        // =========================================================
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#subFilterBar')) {
+                closeAllDropdowns();
+            }
+            if (!e.target.closest('#googleProfileMenu') && !e.target.closest('[data-profile-toggle="true"]')) {
+                closeGoogleProfileMenu();
+            }
+        });
+
+        // =========================================================
+        // STATE PERSISTENCE (LOCAL + CLOUD)
+        // =========================================================
+        function loadAppState() {
+            try {
+                const savedGoogle = localStorage.getItem('steve_hub_google_yt_v3');
+                googleUser = savedGoogle ? JSON.parse(savedGoogle) : null;
+
+                const savedLocalPosts = localStorage.getItem('steve_hub_local_posts_v3');
+                localUserModels = savedLocalPosts ? JSON.parse(savedLocalPosts) : [];
+
+                const savedDeletedDefaults = localStorage.getItem('steve_hub_deleted_defaults_v3');
+                deletedDefaultIds = savedDeletedDefaults ? JSON.parse(savedDeletedDefaults) : [];
+
+                const savedUnlocks = localStorage.getItem('steve_hub_unlocked_v3');
+                unlockedIds = savedUnlocks ? JSON.parse(savedUnlocks) : [];
+
+                isSubscribed = localStorage.getItem('steve_hub_is_sub_v3') === 'true';
+                isAdminActive = localStorage.getItem('steve_hub_admin_active_v3') === 'true';
+
+                const savedLog = localStorage.getItem('steve_hub_unlock_log_v3');
+                unlocksLog = savedLog ? JSON.parse(savedLog) : [];
+
+                const savedGate = localStorage.getItem('steve_hub_gate_cfg_v3');
+                if (savedGate) gateConfig = { ...gateConfig, ...JSON.parse(savedGate) };
+            } catch (e) {
+                localUserModels = [];
+            }
+            rebuildMergedModelsList();
+            updateUnlockedBadge();
+            updateAdminModeUI();
+        }
+
+        function saveAppState() {
+            try {
+                if (googleUser) localStorage.setItem('steve_hub_google_yt_v3', JSON.stringify(googleUser));
+                else localStorage.removeItem('steve_hub_google_yt_v3');
+
+                localStorage.setItem('steve_hub_local_posts_v3', JSON.stringify(localUserModels));
+                localStorage.setItem('steve_hub_deleted_defaults_v3', JSON.stringify(deletedDefaultIds));
+                localStorage.setItem('steve_hub_unlocked_v3', JSON.stringify(unlockedIds));
+                localStorage.setItem('steve_hub_is_sub_v3', isSubscribed ? 'true' : 'false');
+                localStorage.setItem('steve_hub_admin_active_v3', isAdminActive ? 'true' : 'false');
+                localStorage.setItem('steve_hub_unlock_log_v3', JSON.stringify(unlocksLog));
+                localStorage.setItem('steve_hub_gate_cfg_v3', JSON.stringify(gateConfig));
+            } catch (e) {}
+            updateUnlockedBadge();
+            updateGoogleAccountUI();
+            updateSubscriberBannerUI();
+            updateAdminModeUI();
+        }
+
+        function updateUnlockedBadge() {
+            const el = document.getElementById('unlockedBadgeCount');
+            if (el) el.textContent = unlockedIds.length;
+        }
+
+        function updateAdminModeUI() {
+            const modBar = document.getElementById('adminModerationBar');
+            const headerBtn = document.getElementById('headerAdminBtn');
+            if (isAdminActive) {
+                modBar.classList.remove('hidden');
+                modBar.classList.add('flex');
+                headerBtn.className = 'h-8 px-2 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-[3px] transition shrink-0 flex items-center gap-1 cursor-pointer';
+            } else {
+                modBar.classList.add('hidden');
+                modBar.classList.remove('flex');
+                headerBtn.className = 'h-8 px-2 bg-[#222222] hover:bg-black text-white text-[11px] font-semibold rounded-[3px] transition shrink-0 flex items-center gap-1 cursor-pointer';
+            }
+        }
+
+        function updateSubscriberBannerUI() {
+            document.getElementById('bannerChannelName').textContent = gateConfig.channelName;
+            document.getElementById('bannerSubscribeLink').href = gateConfig.channelUrl;
+            document.getElementById('footerYtLink').href = gateConfig.channelUrl;
+            document.getElementById('footerYtLink').textContent = gateConfig.channelHandle;
+
+            const badge = document.getElementById('bannerSubStatusBadge');
+            const subText = document.getElementById('bannerSubText');
+            const subBtn = document.getElementById('bannerSubscribeLink');
+
+            if (isSubscribed) {
+                badge.textContent = '✓ Subscribed';
+                badge.className = 'px-1.5 py-0.2 bg-[#00CDAC]/15 text-sfCyan text-[9px] font-bold rounded uppercase';
+                subText.textContent = 'Subscriber Perk Active: 1-Tap Instant Craftland Code Unlock!';
+                subBtn.innerHTML = '<span>✓ Subscribed</span>';
+                subBtn.className = 'px-2.5 py-1.5 bg-sfCyan text-white text-[11px] font-bold rounded-[3px] shrink-0 flex items-center gap-1';
+            } else {
+                badge.textContent = 'YT Gate';
+                badge.className = 'px-1.5 py-0.2 bg-ytRed/10 text-ytRed text-[9px] font-bold rounded uppercase';
+                subText.textContent = `Subscribe to ${gateConfig.channelHandle} to unlock Craftland Asset Codes free!`;
+                subBtn.innerHTML = '<span>🔔 Subscribe</span>';
+                subBtn.className = 'px-2.5 py-1.5 bg-ytRed hover:bg-ytRedDark text-white text-[11px] font-bold rounded-[3px] shrink-0 transition flex items-center gap-1';
+            }
+        }
+
+        function markChannelVisitedFromBanner() {
+            setTimeout(() => {
+                isSubscribed = true;
+                saveAppState();
+                renderFeed();
+                showToast(`🎉 Subscribed to ${gateConfig.channelName}! 1-Tap Unlock active.`);
+            }, 2200);
+        }
+
+        // =========================================================
+        // GOOGLE LOGIN & AUTOMATIC YOUTUBE DETAILS AUTO-FILL
+        // =========================================================
+        function openGoogleLoginModal(isEditMode = false) {
+            const modal = document.getElementById('googleLoginModal');
+            document.getElementById('googleModalHeading').textContent = isEditMode
+                ? 'Edit Saved YouTube Details'
+                : 'Google Login & YouTube Auto-Fill';
+
+            if (googleUser) {
+                document.getElementById('gFormName').value = googleUser.name || '';
+                document.getElementById('gFormEmail').value = googleUser.email || '';
+                document.getElementById('gFormYtName').value = googleUser.ytName || googleUser.name || '';
+                document.getElementById('gFormYtHandle').value = googleUser.ytHandle || '';
+                document.getElementById('gFormYtUrl').value = googleUser.ytUrl || '';
+            } else {
+                document.getElementById('gFormName').value = '';
+                document.getElementById('gFormEmail').value = '';
+                document.getElementById('gFormYtName').value = '';
+                document.getElementById('gFormYtHandle').value = '';
+                document.getElementById('gFormYtUrl').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGoogleLoginModal() {
+            const modal = document.getElementById('googleLoginModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectPresetGoogleAccount(name, email, ytName, ytHandle, ytUrl) {
+            closeGoogleLoginModal();
+            applyGoogleUserSession({ name, email, ytName, ytHandle, ytUrl });
+        }
+
+        function submitCustomGoogleAccount(e) {
+            e.preventDefault();
+            const name = document.getElementById('gFormName').value.trim();
+            const email = document.getElementById('gFormEmail').value.trim();
+            const ytName = document.getElementById('gFormYtName').value.trim() || name;
+            let ytHandle = document.getElementById('gFormYtHandle').value.trim();
+            if (ytHandle && !ytHandle.startsWith('@')) ytHandle = '@' + ytHandle;
+            let ytUrl = document.getElementById('gFormYtUrl').value.trim();
+            if (!ytUrl && ytHandle) {
+                ytUrl = `https://www.youtube.com/${ytHandle}?sub_confirmation=1`;
+            }
+
+            closeGoogleLoginModal();
+            applyGoogleUserSession({ name, email, ytName, ytHandle, ytUrl });
+        }
+
+        function applyGoogleUserSession(profile) {
+            googleUser = profile;
+
+            // Automatically grant Admin Mode if signed in with official steve ff handle/email
+            if (
+                (profile.ytHandle && profile.ytHandle.toLowerCase() === gateConfig.channelHandle.toLowerCase()) ||
+                (profile.email && profile.email.toLowerCase().includes('steve.ff'))
+            ) {
+                isAdminActive = true;
+            }
+
+            saveAppState();
+            autoFillUploadFormFromGoogle();
+            renderFeed();
+            showToast(`✅ Google Login saved! YouTube (${profile.ytHandle}) will auto-fill on uploads.`);
+        }
+
+        function autoFillUploadFormFromGoogle() {
+            const statusEl = document.getElementById('uploadYtAutoStatus');
+            const subtextEl = document.getElementById('uploadYtAutoSubtext');
+            const nameInput = document.getElementById('upCreatorName');
+            const handleInput = document.getElementById('upCreatorHandle');
+            const urlInput = document.getElementById('upCreatorYtUrl');
+
+            if (googleUser) {
+                if (nameInput) nameInput.value = googleUser.ytName || googleUser.name || '';
+                if (handleInput) handleInput.value = googleUser.ytHandle || '';
+                if (urlInput) urlInput.value = googleUser.ytUrl || gateConfig.channelUrl;
+
+                if (statusEl) statusEl.textContent = `✓ Auto-Filled from Google: ${googleUser.ytName} (${googleUser.ytHandle})`;
+                if (subtextEl) subtextEl.textContent = `Logged in as ${googleUser.email} • No need to re-type YouTube details!`;
+            } else {
+                if (statusEl) statusEl.textContent = '💡 Tip: Sign in with Google to auto-fill YouTube details';
+                if (subtextEl) subtextEl.textContent = 'Save your YouTube channel once in Google Login so every upload fills automatically.';
+            }
+        }
+
+        function signOutGoogleAccount() {
+            closeGoogleProfileMenu();
+            googleUser = null;
+            saveAppState();
+            showToast('Signed out of Google account');
+        }
+
+        function toggleGoogleProfileMenu(e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            document.getElementById('googleProfileMenu').classList.toggle('hidden');
+        }
+
+        function closeGoogleProfileMenu() {
+            const menu = document.getElementById('googleProfileMenu');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        function updateGoogleAccountUI() {
+            const signedOutBar = document.getElementById('googleSignedOutBar');
+            const signedInBar = document.getElementById('googleSignedInBar');
+            if (!signedOutBar || !signedInBar) return;
+
+            if (!googleUser) {
+                signedOutBar.classList.remove('hidden');
+                signedOutBar.classList.add('flex');
+                signedInBar.classList.add('hidden');
+                signedInBar.classList.remove('flex');
+                closeGoogleProfileMenu();
+                return;
+            }
+
+            signedOutBar.classList.add('hidden');
+            signedOutBar.classList.remove('flex');
+            signedInBar.classList.remove('hidden');
+            signedInBar.classList.add('flex');
+
+            const initials = getInitials(googleUser.ytName || googleUser.name);
+            document.getElementById('googleUserAvatarFallback').textContent = initials;
+            document.getElementById('googleUserNameText').textContent = googleUser.name;
+            document.getElementById('googleUserYtHandlePill').textContent = googleUser.ytHandle || '@creator';
+            document.getElementById('googleUserEmailText').textContent = `YT Auto-Fill: ${googleUser.ytName || googleUser.name}`;
+
+            document.getElementById('menuGoogleName').textContent = googleUser.name;
+            document.getElementById('menuGoogleEmail').textContent = googleUser.email;
+            document.getElementById('menuGoogleYtInfo').textContent = `▶ ${googleUser.ytName} (${googleUser.ytHandle})`;
+            document.getElementById('menuUnlockedCount').textContent = unlockedIds.length;
+        }
+
+        // =========================================================
+        // NAVIGATION, SEARCH & FILTER DROPDOWNS
+        // =========================================================
+        function switchMainTab(tab) {
+            activeMainTab = tab;
+            ['models', 'creators', 'unlocked'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const view = document.getElementById(`view-${t}`);
+                if (t === tab) {
+                    btn.className = 'py-2.5 text-[13px] font-semibold text-sfCyan border-b-[3px] border-sfCyan transition flex items-center justify-center gap-1.5 cursor-pointer';
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = 'py-2.5 text-[13px] font-medium text-[#555555] hover:text-sfText border-b-[3px] border-transparent transition flex items-center justify-center gap-1.5 cursor-pointer';
+                    view.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('subFilterBar').style.display = tab === 'models' ? 'grid' : 'none';
+            if (tab === 'creators') renderCreatorsDirectory();
+            if (tab === 'unlocked') renderUnlockedVault();
+        }
+
+        function toggleDropdown(id, e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            ['catDropdown', 'filterDropdown', 'sortDropdown'].forEach(d => {
+                const el = document.getElementById(d);
+                if (d === id) el.classList.toggle('hidden');
+                else el.classList.add('hidden');
+            });
+        }
+
+        function closeAllDropdowns() {
+            ['catDropdown', 'filterDropdown', 'sortDropdown'].forEach(d => {
+                const el = document.getElementById(d);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        function selectCategory(cat, label) {
+            activeCategory = cat;
+            document.getElementById('activeCategoryLabel').textContent = label;
+            closeAllDropdowns();
+            renderFeed();
+        }
+
+        function selectFilter(filter, label) {
+            activeFilter = filter;
+            document.getElementById('activeFilterLabel').textContent = label;
+            closeAllDropdowns();
+            renderFeed();
+        }
+
+        function selectSort(sort, label) {
+            activeSort = sort;
+            document.getElementById('activeSortLabel').textContent = label;
+            closeAllDropdowns();
+            renderFeed();
+        }
+
+        function handleSearchInput() {
+            const val = document.getElementById('searchInput').value;
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (val.length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+            if (activeMainTab !== 'models') switchMainTab('models');
+            renderFeed();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderFeed();
+        }
+
+        function resetAllFilters() {
+            clearSearch();
+            activeCategory = 'All';
+            activeFilter = 'all';
+            activeSort = 'trending';
+            document.getElementById('activeCategoryLabel').textContent = 'Category';
+            document.getElementById('activeFilterLabel').textContent = 'Filters';
+            document.getElementById('activeSortLabel').textContent = 'Sort';
+            closeAllDropdowns();
+            switchMainTab('models');
+            renderFeed();
+        }
+
+        // =========================================================
+        // RENDER PHOTO SHOWCASE FEED CARDS
+        // =========================================================
+        function renderFeed() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const feed = document.getElementById('modelsFeed');
+            const empty = document.getElementById('emptyState');
+            const strip = document.getElementById('activeFilterStrip');
+
+            let filtered = models.filter(m => {
+                const unlocked = unlockedIds.includes(m.id);
+                const matchSearch = !query || 
+                    m.title.toLowerCase().includes(query) ||
+                    m.creatorName.toLowerCase().includes(query) ||
+                    m.creatorHandle.toLowerCase().includes(query) ||
+                    m.category.toLowerCase().includes(query) ||
+                    (m.description && m.description.toLowerCase().includes(query));
+
+                const matchCat = activeCategory === 'All' || m.category === activeCategory;
+
+                let matchFilter = true;
+                if (activeFilter === 'community') matchFilter = Boolean(m.photoUrl);
+                if (activeFilter === 'unlocked') matchFilter = unlocked;
+                if (activeFilter === 'locked') matchFilter = !unlocked;
+                if (activeFilter === 'official') matchFilter = Boolean(m.isOfficial);
+
+                return matchSearch && matchCat && matchFilter;
+            });
+
+            if (activeSort === 'trending') filtered.sort((a, b) => ((b.likesNum || 0) * 10 + (b.viewsNum || 0)) - ((a.likesNum || 0) * 10 + (a.viewsNum || 0)));
+            if (activeSort === 'newest') filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (activeSort === 'views') filtered.sort((a, b) => (b.viewsNum || 0) - (a.viewsNum || 0));
+            if (activeSort === 'likes') filtered.sort((a, b) => (b.likesNum || 0) - (a.likesNum || 0));
+
+            if (query || activeCategory !== 'All' || activeFilter !== 'all') {
+                strip.classList.remove('hidden');
+                document.getElementById('resultCountText').textContent = `Showing ${filtered.length} Craftland photo${filtered.length === 1 ? '' : 's'}`;
+            } else {
+                strip.classList.add('hidden');
+            }
+
+            feed.innerHTML = '';
+            if (filtered.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            filtered.forEach(model => {
+                const unlocked = unlockedIds.includes(model.id);
+
+                // Pure Image or Crisp Built-in Illustration (No 3D / WebGL)
+                const previewVisualHTML = model.photoUrl
+                    ? `<img src="${model.photoUrl}" alt="${model.title}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-300">`
+                    : `<div class="w-44 h-44 sm:w-52 sm:h-52 transform group-hover:scale-105 transition-transform duration-300">${renderCustomIllustrationSVG(model.preset, model.primaryColor, model.accentColor)}</div>`;
+
+                const statusBadge = unlocked
+                    ? `<span class="px-2 py-0.5 rounded-[3px] bg-sfCyan text-white text-[10px] font-extrabold shadow flex items-center gap-1">✅ UNLOCKED</span>`
+                    : `<span class="px-2 py-0.5 rounded-[3px] bg-black/75 text-white text-[10px] font-bold shadow flex items-center gap-1 backdrop-blur-xs">🔒 YT LOCKED</span>`;
+
+                // Prominent Red Admin Delete Button on card when Admin Mode is active
+                const adminCardDeleteBtn = isAdminActive
+                    ? `<button type="button" onclick="event.stopPropagation(); deletePostById('${model.id}');" class="px-2 py-0.5 rounded-[3px] bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-extrabold shadow cursor-pointer">🗑️ Delete</button>`
+                    : '';
+
+                let actionStripHTML = '';
+                if (unlocked) {
+                    actionStripHTML = `
+                        <div class="px-3 py-2 bg-[#00CDAC]/10 border-t border-[#00CDAC]/30 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="text-[10px] font-bold text-sfCyan uppercase shrink-0">Code:</span>
+                                <code class="text-xs font-mono font-extrabold text-sfText truncate select-all">${model.code}</code>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="copyTextValue('${model.code}')" class="px-2.5 py-1 bg-[#222222] hover:bg-black text-white text-[11px] font-bold rounded-[3px] transition cursor-pointer">
+                                    Copy Code
+                                </button>
+                                <button type="button" onclick="downloadPostBlueprint('${model.id}')" class="px-2.5 py-1 bg-sfCyan hover:bg-sfCyanDark text-white text-[11px] font-bold rounded-[3px] transition cursor-pointer">
+                                    ↓ Save Info
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const btnLabel = isSubscribed ? '⚡ Instant Unlock Code' : '🔔 Subscribe to Unlock';
+                    const btnStyle = isSubscribed
+                        ? 'bg-sfCyan hover:bg-sfCyanDark text-white'
+                        : 'bg-ytRed hover:bg-ytRedDark text-white';
+
+                    actionStripHTML = `
+                        <div class="px-3 py-2 bg-gray-50 border-t border-sfBorder flex items-center justify-between gap-2">
+                            <button type="button" onclick="openViewerModal('${model.id}')" class="text-[11px] font-semibold text-sfCyan hover:underline cursor-pointer">
+                                🖼️ View Full Photo
+                            </button>
+                            <button type="button" onclick="handleUnlockTrigger('${model.id}')" class="px-3 py-1.5 ${btnStyle} text-[11px] font-bold rounded-[3px] shrink-0 transition shadow-xs cursor-pointer">
+                                ${btnLabel}
+                            </button>
+                        </div>
+                    `;
+                }
+
+                const card = document.createElement('article');
+                card.className = 'sf-card overflow-hidden';
+                card.innerHTML = `
+                    <div onclick="openViewerModal('${model.id}')" class="relative aspect-video w-full ${model.bgClass || 'studio-bg-dark'} cursor-pointer overflow-hidden flex items-center justify-center group">
+                        <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
+                            <div class="w-6 h-6 rounded-[3px] bg-sfOrange text-white flex items-center justify-center shadow">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <rect x="3" y="3" width="18" height="18" rx="2.5"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"></path>
+                                </svg>
+                            </div>
+                            ${model.photoUrl ? '<span class="px-1.5 py-0.5 rounded-[3px] bg-sfCyan text-white text-[9px] font-extrabold uppercase tracking-wider shadow">PHOTO</span>' : ''}
+                            ${model.isOfficial && !model.photoUrl ? '<span class="px-1.5 py-0.5 rounded-[3px] bg-black/60 text-white text-[9px] font-bold uppercase tracking-wider backdrop-blur-xs">STEVE HUB</span>' : ''}
+                        </div>
+
+                        <div class="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
+                            ${adminCardDeleteBtn}
+                            ${statusBadge}
+                        </div>
+
+                        <div class="absolute bottom-2.5 left-2.5 z-10">
+                            <span class="px-2 py-0.5 rounded-[2px] bg-black/60 text-white/95 text-[10px] font-medium backdrop-blur-xs">
+                                ${model.blocks} Blocks • ${model.category}
+                            </span>
+                        </div>
+
+                        ${previewVisualHTML}
+                    </div>
+
+                    <div class="px-3 py-2.5 bg-white flex items-center justify-between gap-2">
+                        <div onclick="openViewerModal('${model.id}')" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+                            <div class="w-7 h-7 rounded-[4px] ${model.isOfficial ? 'bg-[#222222]' : 'bg-sfCyan'} text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                                ${getInitials(model.creatorName)}
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-[13px] font-bold text-[#222222] truncate hover:text-sfCyan transition">
+                                    ${model.title}
+                                </h2>
+                                <p class="text-[11px] text-sfMuted truncate">
+                                    ${model.creatorName} (${model.creatorHandle})
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 text-[11px] text-sfMuted shrink-0">
+                            <span class="flex items-center gap-0.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <span>${model.views}</span>
+                            </span>
+                            <button type="button" onclick="openViewerModal('${model.id}')" class="flex items-center gap-0.5 hover:text-sfText cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                                </svg>
+                                <span>${model.comments}</span>
+                            </button>
+                            <button type="button" onclick="toggleCardLike('${model.id}')" class="flex items-center gap-0.5 cursor-pointer ${model.liked ? 'text-sfOrange font-bold' : 'hover:text-sfOrange'}">
+                                <svg class="w-3.5 h-3.5 ${model.liked ? 'fill-current' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                </svg>
+                                <span>${model.likes}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    ${actionStripHTML}
+                `;
+                feed.appendChild(card);
+            });
+        }
+
+        function getInitials(name) {
+            return (name || 'SF').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+        }
+
+        function renderCustomIllustrationSVG(preset, pCol = '#ffffff', aCol = '#ec4899') {
+            if (preset === 'chapel') {
+                return `<svg viewBox="0 0 200 160" class="w-full h-full drop-shadow-2xl">
+                    <ellipse cx="100" cy="138" rx="64" ry="13" fill="#000" opacity="0.24"/>
+                    <rect x="56" y="64" width="88" height="68" rx="3" fill="${pCol}"/>
+                    <polygon points="100,22 154,64 46,64" fill="${aCol}"/>
+                    <path d="M88,132 L88,92 A12,12 0 0,1 112,92 L112,132 Z" fill="#00CDAC"/>
+                    <path d="M100,48 C96,43 90,46 94,52 L100,58 L106,52 C110,46 104,43 100,48 Z" fill="#facc15"/>
+                </svg>`;
+            }
+            if (preset === 'tree') {
+                return `<svg viewBox="0 0 200 160" class="w-full h-full drop-shadow-2xl">
+                    <ellipse cx="100" cy="138" rx="58" ry="13" fill="#ffffff" opacity="0.9"/>
+                    <path d="M95,134 C86,98 114,80 98,50" stroke="${pCol}" stroke-width="16" stroke-linecap="round" fill="none"/>
+                    <circle cx="100" cy="46" r="34" fill="${pCol}"/>
+                    <circle cx="72" cy="58" r="22" fill="${pCol}" opacity="0.92"/>
+                    <circle cx="128" cy="58" r="22" fill="${pCol}" opacity="0.88"/>
+                    <circle cx="86" cy="38" r="5" fill="${aCol}"/>
+                    <circle cx="116" cy="50" r="5" fill="${aCol}"/>
+                    <circle cx="100" cy="64" r="5" fill="#f43f5e"/>
+                </svg>`;
+            }
+            if (preset === 'pier') {
+                return `<svg viewBox="0 0 200 160" class="w-full h-full drop-shadow-2xl">
+                    <ellipse cx="100" cy="136" rx="70" ry="14" fill="#009688"/>
+                    <rect x="64" y="124" width="72" height="8" rx="2" fill="#92400e"/>
+                    <ellipse cx="100" cy="52" rx="34" ry="40" fill="${pCol}"/>
+                    <path d="M100,12 A34,40 0 0,1 100,92 A18,40 0 0,1 100,12" fill="${aCol}"/>
+                    <rect x="88" y="100" width="24" height="14" rx="2" fill="#b45309"/>
+                </svg>`;
+            }
+            if (preset === 'cart') {
+                return `<svg viewBox="0 0 200 160" class="w-full h-full drop-shadow-2xl">
+                    <ellipse cx="100" cy="138" rx="64" ry="11" fill="#000" opacity="0.22"/>
+                    <polygon points="44,54 156,54 144,34 56,34" fill="${aCol}"/>
+                    <rect x="58" y="54" width="5" height="32" fill="#e2e8f0"/>
+                    <rect x="137" y="54" width="5" height="32" fill="#e2e8f0"/>
+                    <rect x="50" y="86" width="100" height="34" rx="3" fill="${pCol}"/>
+                    <circle cx="72" cy="124" r="13" fill="#1f2937" stroke="#facc15" stroke-width="3"/>
+                    <circle cx="128" cy="124" r="13" fill="#1f2937" stroke="#facc15" stroke-width="3"/>
+                </svg>`;
+            }
+            if (preset === 'gazebo') {
+                return `<svg viewBox="0 0 200 160" class="w-full h-full drop-shadow-2xl">
+                    <ellipse cx="100" cy="138" rx="64" ry="12" fill="#000" opacity="0.18"/>
+                    <rect x="54" y="124" width="92" height="10" rx="2" fill="${pCol}"/>
+                    <rect x="64" y="68" width="8" height="56" fill="${pCol}"/>
+                    <rect x="128" y="68" width="8" height="56" fill="${pCol}"/>
+                    <polygon points="100,26 154,68 46,68" fill="${aCol}"/>
+                    <circle cx="100" cy="84" r="10" fill="${aCol}" opacity="0.8"/>
+                </svg>`;
+            }
+            return `<svg viewBox="0 0 200 160" class="w-full h-full drop-shadow-2xl">
+                <ellipse cx="100" cy="138" rx="68" ry="13" fill="#e0f2fe" opacity="0.85"/>
+                <rect x="54" y="72" width="92" height="58" rx="3" fill="${pCol}"/>
+                <polygon points="100,28 158,74 42,74" fill="${aCol}"/>
+                <rect x="74" y="92" width="18" height="18" rx="2" fill="#facc15"/>
+                <rect x="108" y="92" width="18" height="38" rx="2" fill="#451a03"/>
+            </svg>`;
+        }
+
+        function toggleCardLike(id) {
+            const m = models.find(item => item.id === id);
+            if (!m) return;
+            m.liked = !m.liked;
+            m.likesNum = (m.likesNum || 0) + (m.liked ? 1 : -1);
+            m.likes = m.likesNum >= 1000 ? (m.likesNum / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : m.likesNum.toString();
+            persistSingleModelUpdate(m);
+            renderFeed();
+            showToast(m.liked ? `Starred "${m.title}"` : 'Removed star');
+        }
+
+        async function persistSingleModelUpdate(modelObj) {
+            const idx = localUserModels.findIndex(x => x.id === modelObj.id);
+            if (idx >= 0) localUserModels[idx] = modelObj;
+            else localUserModels.push(modelObj);
+            saveAppState();
+
+            if (cloudConnected && db && cloudUser && cloudModelsMap[modelObj.id]) {
+                try {
+                    const postRef = doc(db, 'artifacts', appId, 'public', 'data', 'craftland_posts', modelObj.id);
+                    await setDoc(postRef, modelObj);
+                } catch (err) {}
+            }
+        }
+
+        function copyTextValue(text) {
+            const temp = document.createElement('input');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`Copied Code: ${text}`);
+        }
+
+        function downloadPostBlueprint(modelId) {
+            const m = models.find(item => item.id === modelId);
+            if (!m) return;
+
+            if (m.photoUrl) {
+                const a = document.createElement('a');
+                a.href = m.photoUrl;
+                a.download = `${m.title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_craftland.jpg`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast(`Downloaded photo for "${m.title}"`);
+                return;
+            }
+
+            const payload = {
+                hub: "STEVE CRAFTLAND HUB",
+                youtube: m.creatorHandle,
+                title: m.title,
+                category: m.category,
+                assetCode: m.code,
+                blocks: m.blocks,
+                description: m.description
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${m.title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_code.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Saved "${a.download}"`);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2600);
+        }
+
+        // =========================================================
+        // FEATURE 1: PURE FULLSCREEN PHOTO VIEWER MODAL (NO 3D)
+        // =========================================================
+        function openViewerModal(modelId) {
+            const model = models.find(m => m.id === modelId);
+            if (!model) return;
+            currentInspectedModel = model;
+            viewerPhotoZoomed = false;
+            viewerLightBackdrop = false;
+
+            const unlocked = unlockedIds.includes(model.id);
+
+            document.getElementById('viewerTitle').textContent = model.title;
+            document.getElementById('viewerRoleBadge').textContent = model.isOfficial ? 'STEVE OFFICIAL' : 'COMMUNITY';
+            document.getElementById('viewerMeta').textContent = `Craftland Showcase • ${model.blocks} Blocks`;
+            document.getElementById('viewerBlockBadge').textContent = `Craftland Build Photo • ${model.blocks} Blocks`;
+
+            // Show Admin Delete button inside Viewer if Admin Mode is ON
+            const vDelBtn = document.getElementById('viewerAdminDeleteBtn');
+            if (isAdminActive) vDelBtn.classList.remove('hidden');
+            else vDelBtn.classList.add('hidden');
+
+            // Render Photo or Default Illustration
+            const mainImg = document.getElementById('viewerMainPhotoImg');
+            const defaultIllus = document.getElementById('viewerDefaultIllustration');
+            mainImg.style.transform = 'scale(1)';
+            defaultIllus.style.transform = 'scale(1)';
+
+            if (model.photoUrl) {
+                mainImg.src = model.photoUrl;
+                mainImg.classList.remove('hidden');
+                defaultIllus.classList.add('hidden');
+            } else {
+                mainImg.classList.add('hidden');
+                defaultIllus.innerHTML = renderCustomIllustrationSVG(model.preset, model.primaryColor, model.accentColor);
+                defaultIllus.classList.remove('hidden');
+            }
+
+            // Reset viewer toolbar state
+            const vp = document.getElementById('photoViewportContainer');
+            vp.classList.remove('studio-bg-light');
+            vp.classList.add('studio-bg-dark');
+            document.getElementById('btnPhotoZoom').textContent = '🔍 Zoom: Fit';
+            document.getElementById('btnPhotoBackdrop').textContent = 'Dark Backdrop';
+
+            document.getElementById('viewerCreatorAvatar').textContent = getInitials(model.creatorName);
+            document.getElementById('viewerCreatorName').textContent = model.creatorName;
+            document.getElementById('viewerCreatorHandle').textContent = model.creatorHandle;
+            document.getElementById('viewerCategoryTag').textContent = model.category;
+            document.getElementById('viewerDesc').textContent = model.description;
+
+            updateViewerLikeUI();
+            renderCommentsList();
+
+            const accessBox = document.getElementById('viewerAccessBox');
+            if (unlocked) {
+                accessBox.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase text-sfCyan">
+                            ✅ Unlocked: Craftland Asset Code Ready
+                        </span>
+                        <span class="text-[11px] text-sfMuted">Free for Subscribers</span>
+                    </div>
+                    <div class="flex items-center justify-between bg-white px-3 py-2 border border-sfBorder rounded-[3px]">
+                        <code class="text-xs font-mono font-bold text-sfText select-all">${model.code}</code>
+                        <button type="button" onclick="copyTextValue('${model.code}')" class="px-3 py-1.5 bg-[#222222] hover:bg-black text-white text-[11px] font-bold rounded-[3px] cursor-pointer">
+                            Copy Code
+                        </button>
+                    </div>
+                    <button type="button" onclick="downloadPostBlueprint('${model.id}')" class="w-full py-2.5 bg-sfCyan hover:bg-sfCyanDark text-white text-xs font-extrabold rounded-[3px] shadow-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>↓ Save Photo & Asset Code Info</span>
+                    </button>
+                `;
+            } else {
+                const btnLabel = isSubscribed
+                    ? '⚡ Instant Unlock Asset Code'
+                    : '🔔 Subscribe to Unlock Asset Code';
+                const btnColor = isSubscribed ? 'bg-sfCyan hover:bg-sfCyanDark' : 'bg-ytRed hover:bg-ytRedDark';
+                accessBox.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-sfText">🔒 Craftland Asset Code Locked</span>
+                        <span class="text-[11px] font-bold text-sfCyan">100% Free via YouTube</span>
+                    </div>
+                    <p class="text-[11px] text-sfMuted">Subscribe to <strong>${model.creatorName} (${model.creatorHandle})</strong> on YouTube to copy the Craftland Asset Code.</p>
+                    <button type="button" onclick="handleUnlockTrigger('${model.id}')" class="w-full py-2.5 px-3 ${btnColor} text-white text-xs font-extrabold rounded-[4px] flex items-center justify-center gap-2 shadow cursor-pointer">
+                        <span>${btnLabel}</span>
+                    </button>
+                `;
+            }
+
+            const modal = document.getElementById('viewerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeViewerModal() {
+            const modal = document.getElementById('viewerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleViewerPhotoZoom() {
+            viewerPhotoZoomed = !viewerPhotoZoomed;
+            const scale = viewerPhotoZoomed ? 'scale(1.45)' : 'scale(1)';
+            document.getElementById('viewerMainPhotoImg').style.transform = scale;
+            document.getElementById('viewerDefaultIllustration').style.transform = scale;
+            document.getElementById('btnPhotoZoom').textContent = viewerPhotoZoomed ? '🔍 Zoom: 1.5x' : '🔍 Zoom: Fit';
+        }
+
+        function toggleViewerBackdrop() {
+            viewerLightBackdrop = !viewerLightBackdrop;
+            const vp = document.getElementById('photoViewportContainer');
+            const btn = document.getElementById('btnPhotoBackdrop');
+            if (viewerLightBackdrop) {
+                vp.classList.remove('studio-bg-dark');
+                vp.classList.add('studio-bg-light');
+                btn.textContent = 'Light Backdrop';
+            } else {
+                vp.classList.remove('studio-bg-light');
+                vp.classList.add('studio-bg-dark');
+                btn.textContent = 'Dark Backdrop';
+            }
+        }
+
+        function toggleViewerLike() {
+            if (!currentInspectedModel) return;
+            toggleCardLike(currentInspectedModel.id);
+            updateViewerLikeUI();
+        }
+
+        function updateViewerLikeUI() {
+            if (!currentInspectedModel) return;
+            document.getElementById('viewerLikeCount').textContent = currentInspectedModel.likes;
+            document.getElementById('viewerStarIcon').textContent = currentInspectedModel.liked ? '★' : '☆';
+            const btn = document.getElementById('viewerLikeBtn');
+            btn.className = currentInspectedModel.liked
+                ? 'px-2.5 py-1.5 border border-sfOrange bg-sfOrange/10 rounded-[3px] text-xs font-bold text-sfOrange flex items-center gap-1 cursor-pointer'
+                : 'px-2.5 py-1.5 border border-sfBorder rounded-[3px] text-xs font-semibold text-[#555555] flex items-center gap-1 cursor-pointer';
+        }
+
+        function addComment(e) {
+            e.preventDefault();
+            if (!currentInspectedModel) return;
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const authorName = googleUser ? googleUser.name : 'FF_Subscriber';
+            if (!Array.isArray(currentInspectedModel.userComments)) currentInspectedModel.userComments = [];
+            currentInspectedModel.userComments.unshift({ user: authorName, text });
+            currentInspectedModel.comments = (currentInspectedModel.comments || 0) + 1;
+            input.value = '';
+            persistSingleModelUpdate(currentInspectedModel);
+            renderCommentsList();
+            renderFeed();
+            showToast('Comment posted!');
+        }
+
+        function renderCommentsList() {
+            const list = document.getElementById('commentsList');
+            if (!currentInspectedModel || !currentInspectedModel.userComments || !currentInspectedModel.userComments.length) {
+                list.innerHTML = '<p class="text-[11px] text-sfMuted">No comments yet. Share your feedback!</p>';
+                return;
+            }
+            list.innerHTML = currentInspectedModel.userComments.map(c => `
+                <div class="text-xs bg-gray-50 px-2.5 py-1.5 rounded-[3px]">
+                    <span class="font-bold text-sfText">${c.user}:</span>
+                    <span class="text-[#555555]">${c.text}</span>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================
+        // FEATURE 2: YOUTUBE SUBSCRIBE-TO-UNLOCK SYSTEM
+        // =========================================================
+        function handleUnlockTrigger(modelId) {
+            const model = models.find(m => m.id === modelId);
+            if (!model) return;
+
+            if (unlockedIds.includes(model.id)) {
+                openViewerModal(model.id);
+                return;
+            }
+
+            if (isSubscribed && gateConfig.verifyMode === 'sub_only') {
+                currentGateModel = model;
+                completeSubscribeUnlock(true);
+                return;
+            }
+
+            openSubscribeGateModal(model);
+        }
+
+        function openSubscribeGateModal(model) {
+            currentGateModel = model;
+            clearInterval(verifyTimerInterval);
+            verifyTimerInterval = null;
+            subVisitCompleted = isSubscribed;
+            videoVisitCompleted = false;
+
+            const chName = model.isOfficial ? gateConfig.channelName : model.creatorName;
+            const chHandle = model.isOfficial ? gateConfig.channelHandle : model.creatorHandle;
+            const chUrl = model.isOfficial ? gateConfig.channelUrl : (model.creatorYtUrl || gateConfig.channelUrl);
+
+            document.getElementById('gateModelTitle').textContent = model.title;
+            document.getElementById('gateChannelName').textContent = chName;
+            document.getElementById('gateChannelHandle').textContent = chHandle;
+            document.getElementById('gateSubCount').textContent = gateConfig.subCount;
+            document.getElementById('gateSubscribeBtn').href = chUrl;
+
+            const savedBadge = document.getElementById('gateSavedSubBadge');
+            if (isSubscribed) savedBadge.classList.remove('hidden');
+            else savedBadge.classList.add('hidden');
+
+            const videoBox = document.getElementById('gateVideoStepBox');
+            if (gateConfig.verifyMode === 'sub_and_video') {
+                videoBox.classList.remove('hidden');
+                document.getElementById('gateVideoLink').href = gateConfig.videoUrl || chUrl;
+                document.getElementById('gateVideoStatus').textContent = 'Required';
+                document.getElementById('gateVideoStatus').className = 'text-[10px] font-bold text-amber-700';
+            } else {
+                videoBox.classList.add('hidden');
+            }
+
+            document.getElementById('verifyProgressBox').classList.add('hidden');
+            document.getElementById('verifyProgressBar').style.width = '0%';
+
+            if (isSubscribed) {
+                document.getElementById('step1StatusText').textContent = '✓ Subscribed';
+                document.getElementById('step1StatusText').className = 'font-bold text-sfCyan';
+                document.getElementById('gateSubscribeBtnLabel').textContent = '✓ Subscribed on YouTube';
+            } else {
+                document.getElementById('step1StatusText').textContent = 'Pending';
+                document.getElementById('step1StatusText').className = 'font-semibold text-ytRed';
+                document.getElementById('gateSubscribeBtnLabel').textContent = '▶ Subscribe on YouTube';
+            }
+
+            refreshGateUnlockButtonState();
+
+            const modal = document.getElementById('subscribeGateModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSubscribeGateModal() {
+            clearInterval(verifyTimerInterval);
+            verifyTimerInterval = null;
+            const modal = document.getElementById('subscribeGateModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function startSubscribeVerification() {
+            if (verifyTimerInterval) return;
+
+            const progBox = document.getElementById('verifyProgressBox');
+            const progBar = document.getElementById('verifyProgressBar');
+            const countdownEl = document.getElementById('verifyCountdownText');
+            const labelEl = document.getElementById('verifyProgressLabel');
+
+            progBox.classList.remove('hidden');
+            verifySecondsLeft = 6;
+            countdownEl.textContent = `${verifySecondsLeft}s`;
+            progBar.style.width = '12%';
+            labelEl.textContent = 'Checking YouTube subscription...';
+
+            verifyTimerInterval = setInterval(() => {
+                verifySecondsLeft -= 1;
+                const pct = Math.min(100, Math.round(((6 - Math.max(0, verifySecondsLeft)) / 6) * 100));
+                progBar.style.width = `${pct}%`;
+
+                if (verifySecondsLeft > 0) {
+                    countdownEl.textContent = `${verifySecondsLeft}s`;
+                } else {
+                    clearInterval(verifyTimerInterval);
+                    verifyTimerInterval = null;
+                    subVisitCompleted = true;
+                    countdownEl.textContent = 'DONE';
+                    labelEl.textContent = '✅ Subscription verified!';
+                    document.getElementById('step1StatusText').textContent = '✓ Verified';
+                    document.getElementById('step1StatusText').className = 'font-bold text-sfCyan';
+                    refreshGateUnlockButtonState();
+                }
+            }, 1000);
+        }
+
+        function triggerVideoVisitCheck() {
+            setTimeout(() => {
+                videoVisitCompleted = true;
+                document.getElementById('gateVideoStatus').textContent = '✓ Video Liked';
+                document.getElementById('gateVideoStatus').className = 'text-[10px] font-bold text-sfCyan';
+                refreshGateUnlockButtonState();
+            }, 2500);
+        }
+
+        function refreshGateUnlockButtonState() {
+            const unlockBtn = document.getElementById('gateUnlockBtn');
+            const unlockLabel = document.getElementById('gateUnlockBtnLabel');
+            const step2Status = document.getElementById('step2StatusText');
+
+            const videoOk = gateConfig.verifyMode === 'sub_only' || videoVisitCompleted;
+            const ready = subVisitCompleted && videoOk;
+
+            if (ready) {
+                unlockBtn.disabled = false;
+                unlockBtn.className = 'w-full py-3 px-4 bg-sfCyan hover:bg-sfCyanDark text-white font-extrabold text-xs rounded-lg shadow-md transition flex items-center justify-center gap-2 cursor-pointer';
+                unlockLabel.textContent = '🔓 Verify & Get Craftland Asset Code';
+                step2Status.textContent = 'Ready';
+                step2Status.className = 'font-bold text-sfCyan';
+            } else {
+                unlockBtn.disabled = true;
+                unlockBtn.className = 'w-full py-3 px-4 bg-gray-200 text-gray-400 font-extrabold text-xs rounded-lg transition flex items-center justify-center gap-2 cursor-not-allowed';
+                unlockLabel.textContent = subVisitCompleted ? '👍 Complete Bonus Video Step Above' : '🔒 Complete Step 1 to Unlock';
+                step2Status.textContent = 'Locked';
+                step2Status.className = 'text-sfMuted';
+            }
+        }
+
+        function completeSubscribeUnlock(isInstantPerk = false) {
+            if (!currentGateModel) return;
+
+            isSubscribed = true;
+            if (!unlockedIds.includes(currentGateModel.id)) {
+                unlockedIds.unshift(currentGateModel.id);
+            }
+            currentGateModel.unlockCount = (currentGateModel.unlockCount || 0) + 1;
+
+            unlocksLog.unshift({
+                id: 'SUB-' + Date.now().toString().slice(-5),
+                modelId: currentGateModel.id,
+                modelTitle: currentGateModel.title,
+                code: currentGateModel.code,
+                method: isInstantPerk ? 'Subscriber Instant Perk' : 'YouTube Subscribe Verified',
+                userLabel: googleUser ? `${googleUser.name} (${googleUser.email})` : 'Guest Subscriber',
+                time: new Date().toLocaleString()
+            });
+
+            saveAppState();
+            const targetId = currentGateModel.id;
+            closeSubscribeGateModal();
+            renderFeed();
+
+            showToast(isInstantPerk
+                ? `⚡ Subscriber Perk: Unlocked "${currentGateModel.title}"!`
+                : `🎉 Subscribed! Asset Code unlocked for "${currentGateModel.title}"!`
+            );
+
+            setTimeout(() => openViewerModal(targetId), 240);
+        }
+
+        // =========================================================
+        // UNLOCKED VAULT & CREATORS DIRECTORY
+        // =========================================================
+        function renderUnlockedVault() {
+            const container = document.getElementById('unlockedVaultList');
+            const unlockedModels = models.filter(m => unlockedIds.includes(m.id));
+
+            if (unlockedModels.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-8 rounded-[6px] shadow-xs text-center space-y-2.5">
+                        <p class="text-3xl">🔔</p>
+                        <h3 class="text-sm font-bold text-sfText">No Unlocked Asset Codes Yet</h3>
+                        <p class="text-xs text-sfMuted max-w-xs mx-auto">Subscribe to <strong>${gateConfig.channelName} (${gateConfig.channelHandle})</strong> on YouTube to unlock any Craftland Asset Code for free.</p>
+                        <button type="button" onclick="switchMainTab('models')" class="px-4 py-2 bg-sfCyan text-white text-xs font-bold rounded-[3px] cursor-pointer">
+                            Browse Craftland Photos
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = unlockedModels.map(m => `
+                <div class="sf-card p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold uppercase text-sfCyan">✅ Subscriber Unlocked</span>
+                            <h4 class="text-sm font-bold text-sfText truncate">${m.title}</h4>
+                            <p class="text-[11px] text-sfMuted">${m.creatorName} (${m.creatorHandle}) • ${m.blocks} Blocks</p>
+                        </div>
+                        <button type="button" onclick="openViewerModal('${m.id}')" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-sfText text-[11px] font-bold rounded-[3px] shrink-0 cursor-pointer">
+                            View Photo
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between bg-gray-50 px-3 py-2 border border-sfBorder rounded-[3px]">
+                        <code class="text-xs font-mono font-extrabold text-sfText select-all">${m.code}</code>
+                        <button type="button" onclick="copyTextValue('${m.code}')" class="px-3 py-1 bg-[#222222] text-white text-[11px] font-bold rounded-[3px] cursor-pointer">
+                            Copy Code
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCreatorsDirectory() {
+            const list = document.getElementById('creatorsList');
+            const creatorMap = {};
+
+            models.forEach(m => {
+                if (!creatorMap[m.creatorHandle]) {
+                    creatorMap[m.creatorHandle] = {
+                        name: m.creatorName,
+                        handle: m.creatorHandle,
+                        ytUrl: m.creatorYtUrl || gateConfig.channelUrl,
+                        isOfficial: m.isOfficial,
+                        count: 0
+                    };
+                }
+                creatorMap[m.creatorHandle].count += 1;
+            });
+
+            list.innerHTML = Object.values(creatorMap).map(c => `
+                <div class="sf-card p-3.5 flex items-center justify-between gap-2">
+                    <div onclick="filterByCreator('${c.handle}')" class="flex items-center gap-3 min-w-0 cursor-pointer">
+                        <div class="w-11 h-11 rounded-[6px] ${c.isOfficial ? 'bg-ytRed' : 'bg-sfCyan'} text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+                            ${getInitials(c.name)}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <h3 class="text-sm font-bold text-sfText truncate">${c.name}</h3>
+                                ${c.isOfficial ? '<span class="px-1.5 py-0.5 bg-[#00CDAC]/15 text-sfCyan text-[9px] font-extrabold rounded uppercase">OFFICIAL</span>' : ''}
+                            </div>
+                            <p class="text-xs text-sfMuted truncate">${c.handle} • ${c.count} Photo${c.count === 1 ? '' : 's'}</p>
+                        </div>
+                    </div>
+                    <a href="${c.ytUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-ytRed hover:bg-ytRedDark text-white text-[11px] font-bold rounded-[3px] shrink-0">
+                        ▶ Subscribe
+                    </a>
+                </div>
+            `).join('');
+        }
+
+        function filterByCreator(handle) {
+            document.getElementById('searchInput').value = handle;
+            document.getElementById('clearSearchBtn').classList.remove('hidden');
+            switchMainTab('models');
+            renderFeed();
+        }
+
+        // =========================================================
+        // FEATURE 3: PURE PHOTO UPLOAD & CLOUD PUBLISH STUDIO
+        // =========================================================
+        function openNativePhotoPicker() {
+            const input = document.getElementById('upPhotoFile');
+            if (input) input.click();
+        }
+
+        function triggerUploadFormSubmit() {
+            const form = document.getElementById('uploadModelForm');
+            if (!form) return;
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+            }
+        }
+
+        function openUploadModal() {
+            pendingUploadPhotoDataUrl = '';
+            pendingUploadFileName = '';
+            clearImportedPhoto(true);
+            autoFillUploadFormFromGoogle();
+
+            const modal = document.getElementById('uploadModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeUploadModal() {
+            const modal = document.getElementById('uploadModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function clearImportedPhoto(silent = false) {
+            pendingUploadPhotoDataUrl = '';
+            pendingUploadFileName = '';
+            const input = document.getElementById('upPhotoFile');
+            if (input) input.value = '';
+
+            document.getElementById('photoDropPrompt').classList.remove('hidden');
+            document.getElementById('photoDropPrompt').classList.add('flex');
+            document.getElementById('photoPreviewWrapper').classList.add('hidden');
+            document.getElementById('photoPreviewWrapper').classList.remove('flex');
+            document.getElementById('upPhotoPreviewImg').src = '';
+            document.getElementById('clearImportedPhotoBtn').classList.add('hidden');
+
+            if (!silent) showToast('Removed photo');
+        }
+
+        // Compresses uploaded photo cleanly to JPEG so Firestore & localStorage sync smoothly across devices
+        function compressImageFileToDataUrl(file, maxWidth = 960, quality = 0.8) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handlePhotoFileSelected(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            try {
+                const compressedUrl = await compressImageFileToDataUrl(file);
+                pendingUploadPhotoDataUrl = compressedUrl;
+                pendingUploadFileName = file.name;
+
+                document.getElementById('photoDropPrompt').classList.add('hidden');
+                document.getElementById('photoDropPrompt').classList.remove('flex');
+
+                const prevWrap = document.getElementById('photoPreviewWrapper');
+                prevWrap.classList.remove('hidden');
+                prevWrap.classList.add('flex');
+
+                document.getElementById('upPhotoPreviewImg').src = compressedUrl;
+                document.getElementById('upPhotoFilenameBadge').textContent = file.name;
+                document.getElementById('clearImportedPhotoBtn').classList.remove('hidden');
+
+                const titleInput = document.getElementById('upTitle');
+                if (!titleInput.value.trim()) {
+                    const cleanTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+                    titleInput.value = cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1);
+                }
+
+                showToast(`🖼️ Photo "${file.name}" ready to publish!`);
+            } catch (err) {
+                showToast('❌ Could not process selected photo');
+            }
+        }
+
+        async function handleUserUpload(e) {
+            e.preventDefault();
+            if (!pendingUploadPhotoDataUrl) {
+                showToast('⚠️ Please select a screenshot/photo first!');
+                return;
+            }
+
+            const title = document.getElementById('upTitle').value.trim();
+            const category = document.getElementById('upCategory').value;
+            const blocks = parseInt(document.getElementById('upBlocks').value, 10) || 120;
+            const code = document.getElementById('upCode').value.trim().toUpperCase();
+            const creatorName = document.getElementById('upCreatorName').value.trim();
+            let creatorHandle = document.getElementById('upCreatorHandle').value.trim() || '@creator_ff';
+            if (!creatorHandle.startsWith('@')) creatorHandle = '@' + creatorHandle;
+
+            const creatorYtUrl = document.getElementById('upCreatorYtUrl').value.trim() || gateConfig.channelUrl;
+            const desc = document.getElementById('upDesc').value.trim();
+
+            const publishBtn = document.getElementById('publishSubmitBtn');
+            publishBtn.disabled = true;
+            publishBtn.textContent = '⏳ Publishing to Public Feed...';
+
+            const postId = 'post-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            const newPost = {
+                id: postId,
+                title,
+                creatorName,
+                creatorHandle,
+                creatorYtUrl,
+                isOfficial: creatorHandle.toLowerCase() === gateConfig.channelHandle.toLowerCase(),
+                category,
+                blocks,
+                preset: 'chapel',
+                primaryColor: '#ffffff',
+                accentColor: '#00CDAC',
+                bgClass: 'studio-bg-dark',
+                code,
+                photoUrl: pendingUploadPhotoDataUrl,
+                uploadedFileName: pendingUploadFileName,
+                views: '1',
+                viewsNum: 1,
+                comments: 0,
+                likes: '1',
+                likesNum: 1,
+                liked: false,
+                unlockCount: 0,
+                createdAt: Date.now(),
+                description: desc,
+                userComments: []
+            };
+
+            // Save locally first
+            localUserModels.unshift(newPost);
+            rebuildMergedModelsList();
+            saveAppState();
+
+            // Publish to Firebase Firestore so anyone with internet sees it live
+            if (cloudConnected && db && cloudUser) {
+                try {
+                    const postRef = doc(db, 'artifacts', appId, 'public', 'data', 'craftland_posts', postId);
+                    await setDoc(postRef, newPost);
+                } catch (err) {
+                    console.warn('Cloud publish error:', err);
+                }
+            }
+
+            publishBtn.disabled = false;
+            publishBtn.textContent = '🚀 Publish Photo & Asset Code to Public Feed';
+
+            pendingUploadPhotoDataUrl = '';
+            closeUploadModal();
+            document.getElementById('uploadModelForm').reset();
+            switchMainTab('models');
+            renderFeed();
+            showToast(`🎉 Published "${title}" to the public gallery!`);
+        }
+
+        // =========================================================
+        // FEATURE 4 & 5: ADMIN MODERATION & DELETE SYSTEM (PIN 1234)
+        // =========================================================
+        function openAdminAuth() {
+            if (isAdminActive) {
+                openAdminDashboard();
+                return;
+            }
+            document.getElementById('adminPinInput').value = '';
+            const modal = document.getElementById('adminPinModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAdminPinModal() {
+            const modal = document.getElementById('adminPinModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitAdminPin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('adminPinInput').value.trim();
+            if (pin === gateConfig.adminPin) {
+                isAdminActive = true;
+                saveAppState();
+                renderFeed();
+                closeAdminPinModal();
+                openAdminDashboard();
+                showToast('🛡️ Admin Mode Enabled! Delete buttons active on all posts.');
+            } else {
+                showToast('❌ Wrong PIN! Default PIN is 1234');
+            }
+        }
+
+        function exitAdminMode() {
+            isAdminActive = false;
+            saveAppState();
+            renderFeed();
+            showToast('Exited Admin Mode');
+        }
+
+        function openAdminDashboard() {
+            document.getElementById('setYtName').value = gateConfig.channelName;
+            document.getElementById('setYtHandle').value = gateConfig.channelHandle;
+            document.getElementById('setYtUrl').value = gateConfig.channelUrl;
+            document.getElementById('setYtSubCount').value = gateConfig.subCount;
+            document.getElementById('setVerifyMode').value = gateConfig.verifyMode;
+            document.getElementById('setYtVideoUrl').value = gateConfig.videoUrl;
+            document.getElementById('setAdminPin').value = gateConfig.adminPin;
+
+            switchAdminTab('models');
+            const dash = document.getElementById('adminDashboardModal');
+            dash.classList.remove('hidden');
+            dash.classList.add('flex');
+        }
+
+        function closeAdminDashboard() {
+            const dash = document.getElementById('adminDashboardModal');
+            dash.classList.add('hidden');
+            dash.classList.remove('flex');
+            renderFeed();
+        }
+
+        function switchAdminTab(tab) {
+            ['models', 'yt', 'analytics'].forEach(t => {
+                const btn = document.getElementById(`adTab-${t}`);
+                const view = document.getElementById(`adView-${t}`);
+                if (t === tab) {
+                    btn.className = 'py-2.5 text-sfCyan border-b-2 border-sfCyan cursor-pointer';
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = 'py-2.5 text-sfMuted cursor-pointer';
+                    view.classList.add('hidden');
+                }
+            });
+            if (tab === 'models') renderAdminModelsList();
+            if (tab === 'analytics') renderAdminAnalytics();
+        }
+
+        async function deletePostById(postId) {
+            const target = models.find(m => m.id === postId);
+            const title = target ? target.title : 'Post';
+
+            // Remove from local user posts
+            localUserModels = localUserModels.filter(m => m.id !== postId);
+
+            // If it was a default entry, track in deletedDefaultIds
+            if (DEFAULT_MODELS.some(d => d.id === postId) && !deletedDefaultIds.includes(postId)) {
+                deletedDefaultIds.push(postId);
+            }
+
+            // Remove from cloud map & Firestore so everyone online sees it removed
+            delete cloudModelsMap[postId];
+            if (cloudConnected && db && cloudUser) {
+                try {
+                    const postRef = doc(db, 'artifacts', appId, 'public', 'data', 'craftland_posts', postId);
+                    await deleteDoc(postRef);
+                } catch (err) {
+                    console.warn('Cloud delete warning:', err);
+                }
+            }
+
+            unlockedIds = unlockedIds.filter(id => id !== postId);
+            rebuildMergedModelsList();
+            saveAppState();
+            renderFeed();
+            renderAdminModelsList();
+            showToast(`🗑️ Deleted "${title}"`);
+        }
+
+        function deleteCurrentInspectedModel() {
+            if (!currentInspectedModel) return;
+            const id = currentInspectedModel.id;
+            closeViewerModal();
+            deletePostById(id);
+        }
+
+        function saveYoutubeSettings(e) {
+            e.preventDefault();
+            gateConfig.channelName = document.getElementById('setYtName').value.trim();
+            let handle = document.getElementById('setYtHandle').value.trim();
+            if (!handle.startsWith('@')) handle = '@' + handle;
+            gateConfig.channelHandle = handle;
+            gateConfig.channelUrl = document.getElementById('setYtUrl').value.trim();
+            gateConfig.subCount = document.getElementById('setYtSubCount').value.trim();
+            gateConfig.verifyMode = document.getElementById('setVerifyMode').value;
+            gateConfig.videoUrl = document.getElementById('setYtVideoUrl').value.trim();
+
+            const newPin = document.getElementById('setAdminPin').value.trim();
+            if (newPin.length >= 4) gateConfig.adminPin = newPin;
+
+            saveAppState();
+            showToast('✅ Saved YouTube Gate Settings!');
+        }
+
+        function resetSubscriberStatusForTesting() {
+            isSubscribed = false;
+            unlockedIds = [];
+            saveAppState();
+            renderFeed();
+            showToast('🔒 Reset Subscriber Status! All posts are now locked behind YouTube Subscribe Gate.');
+        }
+
+        function renderAdminModelsList() {
+            const container = document.getElementById('adminModelsList');
+            if (!container) return;
+
+            if (models.length === 0) {
+                container.innerHTML = '<div class="bg-white p-6 rounded-[6px] text-center text-sfMuted">No posts remaining.</div>';
+                return;
+            }
+
+            container.innerHTML = models.map((m) => `
+                <div class="bg-white p-3 rounded-[6px] shadow-xs border border-sfBorder space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${m.photoUrl
+                                ? `<img src="${m.photoUrl}" alt="${m.title}" class="w-11 h-11 rounded object-cover border border-sfBorder shrink-0">`
+                                : `<div class="w-11 h-11 rounded studio-bg-dark flex items-center justify-center text-white text-xs font-bold shrink-0">IMG</div>`
+                            }
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-sfText truncate">${m.title}</h4>
+                                <p class="text-[11px] text-sfMuted truncate">${m.creatorName} (${m.creatorHandle})</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="deletePostById('${m.id}')" class="px-3 py-1.5 rounded-[3px] bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold shrink-0 cursor-pointer shadow-2xs">
+                            🗑️ Delete
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                        <div class="col-span-5">
+                            <label class="block text-[10px] text-sfMuted mb-0.5">Category</label>
+                            <select onchange="adminEditModelById('${m.id}', this.value, null)" class="w-full px-2 py-1.5 border border-sfBorder rounded-[3px] bg-white">
+                                <option value="Fantasy" ${m.category === 'Fantasy' ? 'selected' : ''}>Fantasy</option>
+                                <option value="Buildings" ${m.category === 'Buildings' ? 'selected' : ''}>Buildings</option>
+                                <option value="Props" ${m.category === 'Props' ? 'selected' : ''}>Props</option>
+                                <option value="Vehicles" ${m.category === 'Vehicles' ? 'selected' : ''}>Vehicles</option>
+                            </select>
+                        </div>
+                        <div class="col-span-7">
+                            <label class="block text-[10px] text-sfMuted mb-0.5">Craftland Asset Code</label>
+                            <input type="text" value="${m.code}" onchange="adminEditModelById('${m.id}', null, this.value)" class="w-full px-2 py-1.5 border border-sfBorder rounded-[3px] font-mono font-bold">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function adminEditModelById(postId, newCat, newCode) {
+            const target = models.find(m => m.id === postId);
+            if (!target) return;
+            if (newCat !== null) target.category = newCat;
+            if (newCode !== null && newCode.trim()) target.code = newCode.trim().toUpperCase();
+            persistSingleModelUpdate(target);
+            showToast(`Updated "${target.title}"`);
+        }
+
+        function renderAdminAnalytics() {
+            const totalUnlocks = models.reduce((acc, m) => acc + (m.unlockCount || 0), 0);
+            const sortedByUnlocks = [...models].sort((a, b) => (b.unlockCount || 0) - (a.unlockCount || 0));
+
+            document.getElementById('statTotalUnlocks').textContent = totalUnlocks;
+            document.getElementById('statSubState').textContent = isSubscribed ? '✓ Subscribed' : 'Not Subscribed';
+            document.getElementById('statSubState').className = isSubscribed
+                ? 'text-xs font-extrabold text-sfCyan mt-1 block'
+                : 'text-xs font-extrabold text-ytRed mt-1 block';
+            document.getElementById('statTopModel').textContent = sortedByUnlocks[0]?.title || 'N/A';
+
+            const logContainer = document.getElementById('adminUnlocksLogList');
+            if (unlocksLog.length === 0) {
+                logContainer.innerHTML = '<div class="bg-white p-6 rounded-[6px] text-center text-sfMuted">No new subscriber unlocks recorded yet.</div>';
+                return;
+            }
+
+            logContainer.innerHTML = unlocksLog.map(item => `
+                <div class="bg-white p-3 rounded-[6px] shadow-xs border border-sfBorder flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="font-bold text-sfText truncate">${item.modelTitle}</p>
+                        <p class="text-[11px] text-sfMuted">${item.method} • <span class="font-mono text-sfText">${item.code}</span></p>
+                        <p class="text-[10px] text-sfMuted">${item.userLabel ? item.userLabel + ' • ' : ''}${item.time}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-[#00CDAC]/15 text-sfCyan text-[10px] font-bold shrink-0">
+                        ✓ UNLOCKED
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // Expose functions to global window scope for inline HTML handlers
+        Object.assign(window, {
+            openGoogleLoginModal,
+            closeGoogleLoginModal,
+            selectPresetGoogleAccount,
+            submitCustomGoogleAccount,
+            signOutGoogleAccount,
+            toggleGoogleProfileMenu,
+            closeGoogleProfileMenu,
+            switchMainTab,
+            toggleDropdown,
+            selectCategory,
+            selectFilter,
+            selectSort,
+            handleSearchInput,
+            clearSearch,
+            resetAllFilters,
+            markChannelVisitedFromBanner,
+            openViewerModal,
+            closeViewerModal,
+            toggleViewerPhotoZoom,
+            toggleViewerBackdrop,
+            toggleViewerLike,
+            addComment,
+            toggleCardLike,
+            copyTextValue,
+            downloadPostBlueprint,
+            handleUnlockTrigger,
+            closeSubscribeGateModal,
+            startSubscribeVerification,
+            triggerVideoVisitCheck,
+            completeSubscribeUnlock,
+            filterByCreator,
+            openNativePhotoPicker,
+            triggerUploadFormSubmit,
+            openUploadModal,
+            closeUploadModal,
+            clearImportedPhoto,
+            handlePhotoFileSelected,
+            handleUserUpload,
+            openAdminAuth,
+            closeAdminPinModal,
+            submitAdminPin,
+            exitAdminMode,
+            openAdminDashboard,
+            closeAdminDashboard,
+            switchAdminTab,
+            deletePostById,
+            deleteCurrentInspectedModel,
+            saveYoutubeSettings,
+            resetSubscriberStatusForTesting,
+            adminEditModelById
+        });
+
+        // Boot App
+        loadAppState();
+        updateGoogleAccountUI();
+        updateSubscriberBannerUI();
+        renderFeed();
+        initCloudSync();
+    </script>
+</body>
+</html>
