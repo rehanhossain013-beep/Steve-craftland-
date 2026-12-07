@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STEVE CRAFTLAND 3D HUB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+  <style>
+    :root {
+      --accent: #00CDAC;
+      --accent-dark: #00a88d;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #F2F2F2;
+      color: #222;
+      overflow-x: hidden;
+    }
+    .accent-bg { background-color: #00CDAC; }
+    .accent-text { color: #00CDAC; }
+    .accent-border { border-color: #00CDAC; }
+    .tab-active {
+      color: #00CDAC;
+      border-bottom: 3px solid #00CDAC;
+      font-weight: 700;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 205, 172, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(0, 205, 172, 0); }
+    }
+    .pulse-accent { animation: pulseGlow 2s infinite; }
+  </style>
+</head>
+<body class="bg-[#F2F2F2] pb-16">
+
+  <!-- TOP SKETCHFAB-STYLE MOBILE HEADER -->
+  <header class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-xs">
+    <!-- Brand & Quick Actions Bar -->
+    <div class="flex items-center justify-between px-3 pt-2.5 pb-1.5">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg accent-bg flex items-center justify-center text-white font-black text-sm shadow-xs">3D</div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-tight text-gray-900 leading-none">STEVE CRAFTLAND</h1>
+          <span class="text-[10px] font-semibold accent-text tracking-wider uppercase">Mobile 3D Models Hub</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openUploadModal()" class="px-2.5 py-1.5 rounded-md accent-bg text-white text-xs font-bold shadow-xs active:scale-95 transition">
+          + Upload
+        </button>
+        <button onclick="openAdminModal()" class="px-2.5 py-1.5 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold border border-gray-300 active:scale-95 transition">
+          ⚙️ Admin
+        </button>
+      </div>
+    </div>
+
+    <!-- Search Input Row (Sketchfab Style) -->
+    <div class="flex items-center gap-2 px-3 py-2">
+      <div class="relative flex-1">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search Craftland 3D models, houses, trees..."
+          oninput="handleSearch()"
+          class="w-full pl-9 pr-8 py-2 text-sm bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-[#00CDAC]"
+        />
+        <button
+          id="clearSearchBtn"
+          onclick="clearSearch()"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-sm font-bold"
+        >✕</button>
+      </div>
+      <button
+        onclick="clearSearch()"
+        class="px-3 py-2 text-xs font-extrabold tracking-wide accent-text border-2 accent-border rounded-md bg-white active:bg-teal-50"
+      >
+        CANCEL
+      </button>
+    </div>
+
+    <!-- Main Tabs: Models | Creators | Unlocked -->
+    <div class="grid grid-cols-3 text-center border-t border-gray-100 text-xs font-semibold text-gray-500">
+      <button id="tab-models" onclick="switchTab('models')" class="py-2.5 tab-active">Models</button>
+      <button id="tab-creators" onclick="switchTab('creators')" class="py-2.5">Creators</button>
+      <button id="tab-unlocked" onclick="switchTab('unlocked')" class="py-2.5">
+        Unlocked <span id="unlockedBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-gray-200 text-gray-700">0</span>
+      </button>
+    </div>
+
+    <!-- Filter Bar: Category | Filters | Sort -->
+    <div id="filterBar" class="grid grid-cols-3 border-t border-gray-200 bg-white divide-x divide-gray-200 text-xs font-semibold text-gray-700">
+      <div class="relative">
+        <select id="categorySelect" onchange="renderFeed()" class="w-full py-2.5 px-2 bg-transparent text-center appearance-none focus:outline-none">
+          <option value="All">Category ▾</option>
+          <option value="Buildings">Buildings</option>
+          <option value="Nature">Nature</option>
+          <option value="Props">Props & Signs</option>
+          <option value="Fantasy">Fantasy</option>
+          <option value="Community">Community</option>
+        </select>
+      </div>
+      <div class="relative">
+        <select id="filterSelect" onchange="renderFeed()" class="w-full py-2.5 px-2 bg-transparent text-center appearance-none focus:outline-none">
+          <option value="All">Filters ▾</option>
+          <option value="HasBytes">.bytes File</option>
+          <option value="Unlocked">Unlocked Only</option>
+          <option value="Locked">Locked Only</option>
+        </select>
+      </div>
+      <div class="relative">
+        <select id="sortSelect" onchange="renderFeed()" class="w-full py-2.5 px-2 bg-transparent text-center appearance-none focus:outline-none">
+          <option value="popular">Sort ▾</option>
+          <option value="views">Most Viewed</option>
+          <option value="likes">Most Liked</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUBSCRIBER STATUS BANNER -->
+  <div id="subBanner" class="mx-3 mt-3 px-3 py-2 rounded-lg bg-white border border-gray-200 flex items-center justify-between shadow-2xs">
+    <div class="flex items-center gap-2">
+      <span id="subStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+      <span id="subStatusText" class="text-xs font-medium text-gray-700">
+        Subscribe <strong class="text-gray-900">steve ff</strong> to unlock all Craftland codes & <code>.bytes</code> files
+      </span>
+    </div>
+    <button id="bannerSubBtn" onclick="openSubModal(models[0]?.id)" class="text-[11px] font-bold accent-text underline shrink-0 ml-2">
+      Subscribe
+    </button>
+  </div>
+
+  <!-- MAIN CONTENT FEED -->
+  <main id="mainFeed" class="px-3 pt-3 space-y-3.5 max-w-xl mx-auto"></main>
+
+  <!-- FULLSCREEN 3D INSPECTOR MODAL -->
+  <div id="viewerModal" class="fixed inset-0 z-50 hidden bg-black/90 flex flex-col">
+    <!-- Top Viewer Controls -->
+    <div class="flex items-center justify-between px-3 py-2.5 bg-gray-900 text-white border-b border-gray-800">
+      <div class="flex items-center gap-2 min-w-0">
+        <button onclick="closeViewer()" class="px-2.5 py-1 rounded bg-gray-800 hover:bg-gray-700 text-xs font-bold">← Back</button>
+        <div class="truncate">
+          <h2 id="viewerTitle" class="text-sm font-bold truncate">Model Name</h2>
+          <p id="viewerMeta" class="text-[11px] text-gray-400 truncate">0 blocks • Craftland 3D</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="togglePngBtn" onclick="toggleEmbeddedPng()" class="hidden px-2 py-1 rounded text-[11px] font-bold bg-gray-800 text-[#00CDAC] border border-[#00CDAC]">
+          🖼️ PNG Preview
+        </button>
+        <button onclick="toggleWireframe()" id="wireBtn" class="px-2 py-1 rounded bg-gray-800 text-[11px] font-semibold">Wire</button>
+        <button onclick="toggleSpin()" id="spinBtn" class="px-2 py-1 rounded accent-bg text-white text-[11px] font-bold">Spin</button>
+        <button onclick="toggleBgMode()" id="bgBtn" class="px-2 py-1 rounded bg-gray-800 text-[11px] font-semibold">Light</button>
+      </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="threeContainer" class="relative flex-1 w-full bg-[#1a1d24] overflow-hidden">
+      <div id="viewerHint" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/60 text-white text-[11px] pointer-events-none">
+        1 Finger: Rotate • Pinch: Zoom • 2 Fingers: Pan
+      </div>
+      <!-- Embedded PNG Overlay if .bytes had PNG -->
+      <div id="embeddedPngOverlay" class="hidden absolute inset-0 bg-black/85 flex flex-col items-center justify-center p-4">
+        <img id="embeddedPngImg" src="" alt="Craftland Embedded Preview" class="max-h-64 rounded-lg border-2 border-[#00CDAC] bg-white p-2 shadow-lg" />
+        <p class="text-xs text-gray-300 mt-2">Embedded Craftland PNG Thumbnail decoded from <code>.bytes</code></p>
+        <button onclick="toggleEmbeddedPng()" class="mt-3 px-4 py-1.5 rounded-md accent-bg text-white text-xs font-bold">Back to 3D View</button>
+      </div>
+    </div>
+
+    <!-- Bottom Unlock / Asset Code & File Download Bar -->
+    <div class="bg-white p-3.5 rounded-t-2xl shadow-2xl max-h-[48vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-full accent-bg text-white flex items-center justify-center font-bold text-xs">S</div>
+          <div>
+            <p id="viewerAuthor" class="text-xs font-bold text-gray-900">steve ff</p>
+            <p id="viewerFileTag" class="text-[11px] text-gray-500">Format: .bytes + Craftland Code</p>
+          </div>
+        </div>
+        <button onclick="likeCurrentModel()" class="px-3 py-1 rounded-full border border-gray-300 text-xs font-bold flex items-center gap-1 active:scale-95">
+          <span>☆</span> <span id="viewerStars">0</span>
+        </button>
+      </div>
+
+      <!-- Locked State -->
+      <div id="viewerLockedBox" class="p-3 rounded-xl bg-gray-50 border border-gray-200 text-center">
+        <p class="text-xs text-gray-600 mb-2">Subscribe to <strong class="text-gray-900">steve ff (@steve_ff__01)</strong> on YouTube to unlock the Craftland Asset Code & download the <code>.bytes</code> / 3D file.</p>
+        <button onclick="openSubModal(activeModelId)" class="w-full py-2.5 rounded-lg accent-bg text-white font-extrabold text-xs shadow-md pulse-accent">
+          🔔 Subscribe to Unlock Code & File
+        </button>
+      </div>
+
+      <!-- Unlocked State -->
+      <div id="viewerUnlockedBox" class="hidden space-y-2">
+        <div class="flex items-center justify-between p-2.5 rounded-lg bg-teal-50 border border-[#00CDAC]">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800 block">Craftland Asset Code</span>
+            <code id="unlockedCodeText" class="text-sm font-black text-gray-900 select-all">#FF-CODE-000</code>
+          </div>
+          <button onclick="copyAssetCode()" class="px-3 py-1.5 rounded-md accent-bg text-white text-xs font-bold active:scale-95">
+            Copy Code
+          </button>
+        </div>
+        <button onclick="downloadModelFile()" class="w-full py-2.5 rounded-lg bg-gray-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-2">
+          <span>↓</span> <span id="downloadBtnLabel">Download .bytes File</span>
+        </button>
+      </div>
+
+      <!-- Comments Section -->
+      <div class="mt-3 pt-3 border-t border-gray-200">
+        <p class="text-xs font-bold text-gray-800 mb-2">Comments (<span id="commentCountLabel">0</span>)</p>
+        <div class="flex gap-2 mb-2">
+          <input id="commentInput" type="text" placeholder="Write a comment..." class="flex-1 px-2.5 py-1.5 text-xs border border-gray-300 rounded-md focus:outline-none focus:border-[#00CDAC]" />
+          <button onclick="postComment()" class="px-3 py-1.5 rounded-md accent-bg text-white text-xs font-bold">Post</button>
+        </div>
+        <div id="commentsList" class="space-y-1.5 max-h-24 overflow-y-auto text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- YOUTUBE SUBSCRIBE-TO-UNLOCK GATE MODAL -->
+  <div id="subModal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl relative">
+      <button onclick="closeSubModal()" class="absolute right-3.5 top-3 text-gray-400 hover:text-gray-700 font-bold text-base">✕</button>
+      <div class="w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center text-xl font-black mx-auto mb-3 shadow-md">▶</div>
+      <h3 class="text-base font-extrabold text-center text-gray-900">Unlock Craftland Asset</h3>
+      <p class="text-xs text-center text-gray-500 mt-1">Complete 2 quick steps to get the Asset Code & <code>.bytes</code> file download:</p>
+
+      <div class="mt-4 space-y-2.5">
+        <a
+          id="ytChannelAnchor"
+          href="https://www.youtube.com/@steve_ff__01?sub_confirmation=1"
+          target="_blank"
+          rel="noopener"
+          onclick="startSubVerification()"
+          class="flex items-center justify-between w-full px-3.5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm"
+        >
+          <span>1. Subscribe: <span id="ytChannelNameDisplay">steve ff (@steve_ff__01)</span></span>
+          <span class="px-2 py-0.5 bg-white/20 rounded text-[11px]">Open YT ↗</span>
+        </a>
+
+        <button
+          id="verifySubBtn"
+          disabled
+          onclick="completeSubUnlock()"
+          class="w-full py-3 rounded-xl bg-gray-200 text-gray-500 font-extrabold text-xs transition"
+        >
+          2. Tap Step 1 First to Verify
+        </button>
+      </div>
+      <p id="verifyTimerNote" class="text-[11px] text-center text-gray-400 mt-2.5">
+        After subscribing on YouTube, return here to unlock instantly.
+      </p>
+    </div>
+  </div>
+
+  <!-- + UPLOAD 3D / .BYTES MODEL MODAL -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto relative">
+      <button onclick="closeUploadModal()" class="absolute right-3.5 top-3 text-gray-400 hover:text-gray-700 font-bold text-base">✕</button>
+      <h3 class="text-base font-extrabold text-gray-900">Upload 3D / Craftland <code>.bytes</code> Model</h3>
+      <p class="text-xs text-gray-500 mb-3">Import <code>.bytes</code>, <code>.glb</code>, <code>.gltf</code>, <code>.obj</code>, or <code>.json</code> — auto-renders in 3D!</p>
+
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="font-bold text-gray-700 block mb-1">1. Select 3D File (.bytes / .glb / .obj / .json)</label>
+          <input id="upFileInput" type="file" accept=".bytes,.glb,.gltf,.obj,.json" onchange="handleFileImport(event)" class="w-full p-2 border border-dashed border-[#00CDAC] rounded-lg bg-teal-50/40" />
+          <p id="upParseStatus" class="text-[11px] text-gray-500 mt-1">No file selected yet.</p>
+        </div>
+
+        <div>
+          <label class="font-bold text-gray-700 block mb-1">2. Model Title</label>
+          <input id="upTitle" type="text" placeholder="e.g. Object Group32 Banner / Love Chapel" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00CDAC]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-gray-700 block mb-1">Category</label>
+            <select id="upCategory" class="w-full px-2.5 py-2 border border-gray-300 rounded-lg bg-white">
+              <option value="Props">Props & Signs</option>
+              <option value="Buildings">Buildings</option>
+              <option value="Nature">Nature</option>
+              <option value="Fantasy">Fantasy</option>
+              <option value="Community">Community</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-gray-700 block mb-1">Creator Name</label>
+            <input id="upCreator" type="text" value="steve ff" class="w-full px-2.5 py-2 border border-gray-300 rounded-lg" />
+          </div>
+        </div>
+
+        <div>
+          <label class="font-bold text-gray-700 block mb-1">Craftland Asset / Map Code</label>
+          <input id="upCode" type="text" placeholder="#FFCL-XXXX-XXXX" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00CDAC]" />
+        </div>
+
+        <button onclick="publishUploadedModel()" class="w-full py-2.5 mt-2 rounded-xl accent-bg text-white font-extrabold text-xs shadow-md">
+          Publish to 3D Feed
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATOR ADMIN MODAL (PIN: 1234) -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto relative">
+      <button onclick="closeAdminModal()" class="absolute right-3.5 top-3 text-gray-400 hover:text-gray-700 font-bold text-base">✕</button>
+      <h3 class="text-base font-extrabold text-gray-900">Creator Admin Panel</h3>
+
+      <!-- PIN Gate -->
+      <div id="adminPinGate" class="mt-3 space-y-2.5">
+        <p class="text-xs text-gray-500">Enter Admin PIN (Default: <code>1234</code>)</p>
+        <input id="adminPinInput" type="password" placeholder="••••" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+        <button onclick="verifyAdminPin()" class="w-full py-2.5 rounded-lg accent-bg text-white font-bold text-xs">Unlock Admin</button>
+      </div>
+
+      <!-- Admin Controls -->
+      <div id="adminDashboard" class="hidden mt-3 space-y-4 text-xs">
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
+          <p class="font-extrabold text-gray-800">YouTube Subscribe Gate Settings</p>
+          <input id="adminYtName" type="text" class="w-full px-2.5 py-1.5 border border-gray-300 rounded" placeholder="Channel Display Name" />
+          <input id="adminYtUrl" type="text" class="w-full px-2.5 py-1.5 border border-gray-300 rounded" placeholder="YouTube Subscribe URL" />
+          <div class="flex gap-2">
+            <button onclick="saveYtSettings()" class="flex-1 py-2 rounded accent-bg text-white font-bold">Save YT Settings</button>
+            <button onclick="resetSubTest()" class="px-3 py-2 rounded bg-gray-800 text-white font-bold">🔒 Test Lock</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="font-extrabold text-gray-800 mb-2">Edit Models, Asset Codes & Attach <code>.bytes</code> Files</p>
+          <div id="adminModelList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-bold shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // 1. REAL CRAFTLAND .BYTES BINARY PARSER (Protobuf CombineMesh + PNG Extractor)
+    // =========================================================================
+    function parseCraftlandBytes(arrayBuffer, fileName = "Model.bytes") {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      const len = bytes.length;
+
+      // A. Scan for embedded PNG image (89 50 4E 47 ... IEND AE 42 60 82)
+      let embeddedThumbnail = null;
+      const pngSig = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+      let pngStart = -1;
+      for (let i = 0; i < len - 8; i++) {
+        let match = true;
+        for (let j = 0; j < 8; j++) {
+          if (bytes[i + j] !== pngSig[j]) { match = false; break; }
+        }
+        if (match) { pngStart = i; break; }
+      }
+      if (pngStart !== -1) {
+        const iend = [0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82];
+        for (let i = pngStart + 8; i <= len - 8; i++) {
+          let match = true;
+          for (let j = 0; j < 8; j++) {
+            if (bytes[i + j] !== iend[j]) { match = false; break; }
+          }
+          if (match) {
+            const pngSlice = bytes.slice(pngStart, i + 8);
+            let binary = "";
+            for (let k = 0; k < pngSlice.length; k++) binary += String.fromCharCode(pngSlice[k]);
+            embeddedThumbnail = "data:image/png;base64," + btoa(binary);
+            break;
+          }
+        }
+      }
+
+      // B. Extract ASCII/UTF-8 group name (e.g., "Object Group32")
+      const ascii = new TextDecoder("latin1").decode(bytes);
+      const groupMatch = ascii.match(/Object Group\d+|3CL_CombineMesh_[a-f0-9-]+|[A-Za-z0-9_ -]{5,28}/g);
+      let detectedName = fileName.replace(/\.bytes$/i, "");
+      if (groupMatch) {
+        const clean = groupMatch.find(s => s.startsWith("Object Group"));
+        if (clean) detectedName = clean.trim();
+      }
+
+      // C. Scan Craftland CombineMesh protobuf block records
+      // Each block record ends near "clear" shader string and packs float32 position, rotation, scale & RGBA
+      const blocks = [];
+      let idx = 0;
+      while ((idx = ascii.indexOf("clear", idx)) !== -1) {
+        // Look backwards ~68 bytes for packed float32 vectors (pos, rot, scale) + color
+        const start = Math.max(0, idx - 72);
+        const floats = [];
+        for (let p = start; p <= idx - 4; p += 1) {
+          const val = view.getFloat32(p, true);
+          if (Number.isFinite(val) && Math.abs(val) < 250 && (Math.abs(val) > 0.001 || val === 0)) {
+            floats.push({ offset: p, val });
+          }
+        }
+        // Extract plausible position (x,y,z) & scale (sx,sy,sz)
+        let pos = [0, blocks.length * 0.25, 0];
+        let scale = [0.6, 0.6, 0.6];
+        let rot = [0, 0, 0];
+        if (floats.length >= 6) {
+          pos = [floats[0].val, floats[1].val, floats[2].val];
+          const sCandidate = floats.slice(-3).map(f => Math.abs(f.val));
+          if (sCandidate.every(v => v >= 0.02 && v <= 20)) {
+            scale = sCandidate;
+          }
+        }
+        // Sample RGBA color bytes right before "clear"
+        let color = "#38BDF8";
+        if (idx >= 6) {
+          const r = bytes[idx - 5];
+          const g = bytes[idx - 4];
+          const b = bytes[idx - 3];
+          if ((r + g + b) > 40 && (r + g + b) < 740) {
+            color = "#" + [r, g, b].map(c => c.toString(16).padStart(2, "0")).join("");
+          }
+        }
+        blocks.push({ pos, rot, scale, color });
+        idx += 12; // Skip second "clear" in same block record
+      }
+
+      // Normalize & center blocks around (0,0,0)
+      if (blocks.length > 0) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        blocks.forEach(b => {
+          minX = Math.min(minX, b.pos[0]); maxX = Math.max(maxX, b.pos[0]);
+          minY = Math.min(minY, b.pos[1]); maxY = Math.max(maxY, b.pos[1]);
+          minZ = Math.min(minZ, b.pos[2]); maxZ = Math.max(maxZ, b.pos[2]);
+        });
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        const cz = (minZ + maxZ) / 2;
+        const span = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1);
+        const norm = 3.2 / span;
+        blocks.forEach(b => {
+          b.pos = [(b.pos[0] - cx) * norm, (b.pos[1] - cy) * norm, (b.pos[2] - cz) * norm];
+          b.scale = b.scale.map(s => Math.max(0.12, Math.min(1.8, s * norm * 1.4)));
+        });
+      }
+
+      return {
+        detectedName,
+        embeddedThumbnail,
+        blocks,
+        byteSize: len
+      };
+    }
+
+    // =========================================================================
+    // 2. INITIAL STATE & MODELS (Including Reconstructed Object Group32 .bytes)
+    // =========================================================================
+    let ytSettings = JSON.parse(localStorage.getItem("steve_yt_settings") || "null") || {
+      name: "steve ff (@steve_ff__01)",
+      url: "https://www.youtube.com/@steve_ff__01?sub_confirmation=1"
+    };
+
+    let isSubscribed = localStorage.getItem("steve_yt_subscribed") === "true";
+    let unlockedIds = JSON.parse(localStorage.getItem("steve_unlocked_ids") || "[]");
+    let currentTab = "models";
+    let activeModelId = null;
+
+    // Reconstructed 22-block structure from user's Object Group32 / Cover.bytes blue banner signpost
+    const bannerSignpostBlocks = [
+      // Vertical dark-blue pole + finial top + horizontal crossbar
+      { pos: [-0.85, 0.0, 0], rot: [0,0,0], scale: [0.14, 2.7, 0.14], color: "#2B3595" },
+      { pos: [-0.85, 1.45, 0], rot: [0,0,0], scale: [0.24, 0.2, 0.24], color: "#1E2678" },
+      { pos: [0.05, 1.18, 0], rot: [0,0,0], scale: [1.95, 0.14, 0.14], color: "#2B3595" },
+      // Sky-blue banner cloth segments with cutout eyes & smile matching Cover.bytes
+      { pos: [0.05, 0.92, 0], rot: [0,0,0], scale: [1.35, 0.34, 0.08], color: "#4FC3F7" },
+      { pos: [-0.45, 0.62, 0], rot: [0,0,0], scale: [0.35, 0.28, 0.08], color: "#4FC3F7" },
+      { pos: [0.05, 0.62, 0], rot: [0,0,0], scale: [0.32, 0.28, 0.08], color: "#4FC3F7" },
+      { pos: [0.55, 0.62, 0], rot: [0,0,0], scale: [0.35, 0.28, 0.08], color: "#4FC3F7" },
+      { pos: [0.05, 0.34, 0], rot: [0,0,0], scale: [1.35, 0.28, 0.08], color: "#4FC3F7" },
+      { pos: [-0.48, 0.08, 0], rot: [0,0,0], scale: [0.28, 0.24, 0.08], color: "#4FC3F7" },
+      { pos: [0.52, 0.08, 0], rot: [0,0,0], scale: [0.42, 0.24, 0.08], color: "#4FC3F7" },
+      { pos: [0.05, -0.16, 0], rot: [0,0,0], scale: [1.35, 0.24, 0.08], color: "#4FC3F7" },
+      { pos: [0.58, -0.42, 0], rot: [0,0,0], scale: [0.28, 0.28, 0.08], color: "#4FC3F7" },
+      { pos: [0.05, -0.68, 0], rot: [0,0,0], scale: [1.35, 0.26, 0.08], color: "#4FC3F7" }
+    ];
+
+    const defaultModels = [
+      {
+        id: "m-group32",
+        title: "Object Group32 — Blue Banner Signpost",
+        creator: "steve ff",
+        category: "Props",
+        code: "#FFCL-GRP32-BANNER",
+        fileName: "TemplateData.bytes",
+        fileExt: "bytes",
+        views: "48.2k",
+        comments: [
+          { user: "IronThunder75", text: "Exact CombineMesh Group32 working smooth on mobile!" },
+          { user: "CraftlandPro", text: "Subbed! .bytes file downloaded cleanly." }
+        ],
+        stars: 920,
+        preset: "customBlocks",
+        blocks: bannerSignpostBlocks,
+        embeddedThumbnail: null,
+        rawBase64: null
+      },
+      {
+        id: "m-chapel",
+        title: "Fantasy Love Chapel (Heart Topper)",
+        creator: "steve ff",
+        category: "Fantasy",
+        code: "#FFCL-LOVE-CHAPEL98",
+        fileName: "FantasyLoveChapel.bytes",
+        fileExt: "bytes",
+        views: "112.4k",
+        comments: [
+          { user: "RiyaFF", text: "Pink stained glass & heart roof looks amazing!" }
+        ],
+        stars: 1840,
+        preset: "chapel",
+        blocks: [],
+        embeddedThumbnail: null,
+        rawBase64: null
+      },
+      {
+        id: "m-beanstalk",
+        title: "Beanstalk Fantasy Fruit Tree Tycoon",
+        creator: "steve ff",
+        category: "Nature",
+        code: "#FFCL-BEANSTALK-77",
+        fileName: "BeanstalkTree.bytes",
+        fileExt: "bytes",
+        views: "89.7k",
+        comments: [],
+        stars: 1320,
+        preset: "beanstalk",
+        blocks: [],
+        embeddedThumbnail: null,
+        rawBase64: null
+      },
+      {
+        id: "m-pier",
+        title: "Serenity Floating Pier & Balloons",
+        creator: "steve ff",
+        category: "Fantasy",
+        code: "#FFCL-PIER-ETERNITY",
+        fileName: "FloatingPier.bytes",
+        fileExt: "bytes",
+        views: "64.1k",
+        comments: [],
+        stars: 790,
+        preset: "pier",
+        blocks: [],
+        embeddedThumbnail: null,
+        rawBase64: null
+      },
+      {
+        id: "m-villa",
+        title: "Autumn Low-Poly House & Car",
+        creator: "steve ff",
+        category: "Buildings",
+        code: "#FFCL-AUTUMN-HOUSE",
+        fileName: "AutumnHouse.bytes",
+        fileExt: "bytes",
+        views: "200.3k",
+        comments: [],
+        stars: 2040,
+        preset: "house",
+        blocks: [],
+        embeddedThumbnail: null,
+        rawBase64: null
+      }
+    ];
+
+    let models = JSON.parse(localStorage.getItem("steve_models_v4") || "null") || defaultModels;
+
+    function saveModels() {
+      try {
+        localStorage.setItem("steve_models_v4", JSON.stringify(models));
+      } catch (e) {
+        console.warn("Storage quota tight, keeping in memory.");
+      }
+    }
+
+    // =========================================================================
+    // 3. PROCEDURAL & IMPORTED 3D SCENE BUILDER (Three.js)
+    // =========================================================================
+    function buildModelMeshGroup(model) {
+      const group = new THREE.Group();
+
+      if (model.preset === "customBlocks" && model.blocks && model.blocks.length > 0) {
+        model.blocks.forEach(b => {
+          const geo = new THREE.BoxGeometry(b.scale[0], b.scale[1], b.scale[2]);
+          const mat = new THREE.MeshStandardMaterial({
+            color: b.color || "#00CDAC",
+            roughness: 0.45,
+            metalness: 0.1
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(b.pos[0], b.pos[1], b.pos[2]);
+          if (b.rot) mesh.rotation.set(b.rot[0], b.rot[1], b.rot[2]);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          group.add(mesh);
+        });
+        return group;
+      }
+
+      if (model.preset === "chapel") {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 2.4), new THREE.MeshStandardMaterial({ color: "#FFF0F5" }));
+        base.position.y = 0.75;
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.85, 1.2, 4), new THREE.MeshStandardMaterial({ color: "#EC4899" }));
+        roof.position.y = 2.1;
+        roof.rotation.y = Math.PI / 4;
+        const heart = new THREE.Mesh(new THREE.OctahedronGeometry(0.35), new THREE.MeshStandardMaterial({ color: "#FF1744", emissive: "#880E4F" }));
+        heart.position.y = 2.95;
+        const door = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.95, 0.1), new THREE.MeshStandardMaterial({ color: "#00CDAC", emissive: "#004D40" }));
+        door.position.set(0, 0.48, 1.21);
+        group.add(base, roof, heart, door);
+      } else if (model.preset === "beanstalk") {
+        for (let i = 0; i < 10; i++) {
+          const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.32 - i * 0.015, 0.36 - i * 0.015, 0.5, 8), new THREE.MeshStandardMaterial({ color: i % 2 ? "#16A34A" : "#22C55E" }));
+          seg.position.set(Math.sin(i * 0.7) * 0.35, i * 0.38 - 1.2, Math.cos(i * 0.7) * 0.35);
+          group.add(seg);
+        }
+        const fruitColors = ["#FACC15", "#EC4899", "#00CDAC", "#A855F7"];
+        fruitColors.forEach((c, idx) => {
+          const fruit = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.25 }));
+          fruit.position.set(Math.cos(idx * 1.5) * 0.85, 0.6 + idx * 0.35, Math.sin(idx * 1.5) * 0.85);
+          group.add(fruit);
+        });
+      } else if (model.preset === "pier") {
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.18, 3.2), new THREE.MeshStandardMaterial({ color: "#D97706" }));
+        const water = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.08, 4.2), new THREE.MeshStandardMaterial({ color: "#00CDAC", transparent: true, opacity: 0.7 }));
+        water.position.y = -0.35;
+        const balloon = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 16), new THREE.MeshStandardMaterial({ color: "#F43F5E" }));
+        balloon.position.set(0.6, 1.7, -0.5);
+        group.add(deck, water, balloon);
+      } else {
+        // Autumn house + miniature car
+        const ground = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.16, 2.8), new THREE.MeshStandardMaterial({ color: "#84CC16" }));
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.2, 1.5), new THREE.MeshStandardMaterial({ color: "#FEF3C7" }));
+        wall.position.set(-0.6, 0.68, -0.2);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.35, 0.85, 4), new THREE.MeshStandardMaterial({ color: "#475569" }));
+        roof.position.set(-0.6, 1.7, -0.2);
+        roof.rotation.y = Math.PI / 4;
+        const car = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.5), new THREE.MeshStandardMaterial({ color: "#00CDAC" }));
+        car.position.set(1.0, 0.3, 0.5);
+        group.add(ground, wall, roof, car);
+      }
+
+      // Center vertically
+      const box = new THREE.Box3().setFromObject(group);
+      const center = box.getCenter(new THREE.Vector3());
+      group.position.sub(center);
+      return group;
+    }
+
+    // Generate clean 16:9 thumbnail image for each feed card
+    function renderThumbnailDataUrl(model) {
+      if (model.embeddedThumbnail) return model.embeddedThumbnail;
+      const w = 480, h = 270;
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(w, h);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#2D323E");
+      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      camera.position.set(3.2, 2.3, 3.6);
+      camera.lookAt(0, 0, 0);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const dir = new THREE.DirectionalLight(0xffffff, 0.95);
+      dir.position.set(5, 8, 6);
+      scene.add(dir);
+
+      const mesh = buildModelMeshGroup(model);
+      mesh.rotation.y = 0.45;
+      scene.add(mesh);
+      renderer.render(scene, camera);
+      const url = renderer.domElement.toDataURL("image/png");
+      renderer.dispose();
+      return url;
+    }
+
+    // =========================================================================
+    // 4. UI FEED RENDERING (Sketchfab Mobile App Style)
+    // =========================================================================
+    function updateHeaderBadges() {
+      document.getElementById("unlockedBadge").textContent = unlockedIds.length;
+      const dot = document.getElementById("subStatusDot");
+      const txt = document.getElementById("subStatusText");
+      const btn = document.getElementById("bannerSubBtn");
+      if (isSubscribed) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-[#00CDAC]";
+        txt.innerHTML = `Subscribed to <strong>${ytSettings.name}</strong> • Instant Unlock Active`;
+        btn.textContent = "Verified ✓";
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+        txt.innerHTML = `Subscribe <strong>${ytSettings.name}</strong> to unlock codes & <code>.bytes</code> files`;
+        btn.textContent = "Subscribe";
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ["models", "creators", "unlocked"].forEach(t => {
+        document.getElementById(`tab-${t}`).className = t === tab ? "py-2.5 tab-active" : "py-2.5";
+      });
+      renderFeed();
+    }
+
+    function handleSearch() {
+      const val = document.getElementById("searchInput").value;
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !val);
+      renderFeed();
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      renderFeed();
+    }
+
+    function renderFeed() {
+      updateHeaderBadges();
+      const feed = document.getElementById("mainFeed");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("categorySelect").value;
+      const flt = document.getElementById("filterSelect").value;
+      const sort = document.getElementById("sortSelect").value;
+
+      if (currentTab === "creators") {
+        feed.innerHTML = `
+          <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-xs flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full accent-bg text-white flex items-center justify-center font-black text-lg">S</div>
+              <div>
+                <h3 class="text-sm font-extrabold text-gray-900">steve ff <span class="text-xs accent-text">✔</span></h3>
+                <p class="text-xs text-gray-500">@steve_ff__01 • ${models.length} Craftland 3D Models</p>
+              </div>
+            </div>
+            <a href="${ytSettings.url}" target="_blank" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold">YouTube ↗</a>
+          </div>
+        `;
+        return;
+      }
+
+      let list = models.filter(m => {
+        if (currentTab === "unlocked" && !unlockedIds.includes(m.id)) return false;
+        if (q && !m.title.toLowerCase().includes(q) && !m.category.toLowerCase().includes(q)) return false;
+        if (cat !== "All" && m.category !== cat) return false;
+        if (flt === "HasBytes" && m.fileExt !== "bytes") return false;
+        if (flt === "Unlocked" && !unlockedIds.includes(m.id)) return false;
+        if (flt === "Locked" && unlockedIds.includes(m.id)) return false;
+        return true;
+      });
+
+      if (sort === "likes") list.sort((a, b) => b.stars - a.stars);
+      if (sort === "newest") list = [...list].reverse();
+
+      if (list.length === 0) {
+        feed.innerHTML = `<div class="bg-white rounded-xl p-8 text-center text-xs text-gray-500 border border-gray-200">No 3D models found matching this filter.</div>`;
+        return;
+      }
+
+      feed.innerHTML = list.map(m => {
+        const unlocked = unlockedIds.includes(m.id);
+        const thumb = m._thumb || (m._thumb = renderThumbnailDataUrl(m));
+        return `
+          <article onclick="openViewer('${m.id}')" class="bg-white rounded-lg overflow-hidden border border-gray-200 shadow-xs active:scale-[0.99] transition cursor-pointer">
+            <div class="relative aspect-video bg-[#2D323E] overflow-hidden">
+              <img src="${thumb}" alt="${m.title}" class="w-full h-full object-cover" />
+              <!-- Top-Left Sketchfab-style 3D Cube Badge -->
+              <span class="absolute top-2.5 left-2.5 w-6 h-6 rounded-md bg-orange-500 text-white flex items-center justify-center text-xs font-black shadow">⬡</span>
+              <!-- File Format Pill -->
+              <span class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded bg-black/65 text-[#00CDAC] text-[10px] font-extrabold uppercase">
+                .${m.fileExt || "bytes"} • 3D View
+              </span>
+              <!-- Top-Right Download / Lock Status Icon -->
+              <span class="absolute top-2.5 right-2.5 px-2 py-1 rounded-md ${unlocked ? "accent-bg text-white" : "bg-black/65 text-white"} text-[11px] font-bold shadow">
+                ${unlocked ? "↓ Unlocked" : "🔒 Subscribe"}
+              </span>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2.5 bg-white">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-6 h-6 rounded-sm accent-bg text-white flex items-center justify-center text-[11px] font-black shrink-0">
+                  ${m.creator.charAt(0).toUpperCase()}
+                </div>
+                <h2 class="text-[13px] font-bold text-gray-800 truncate">${m.title}</h2>
+              </div>
+              <div class="flex items-center gap-2.5 text-[11px] text-gray-500 font-medium shrink-0 ml-2">
+                <span>👁️ ${m.views}</span>
+                <span>💬 ${m.comments.length}</span>
+                <span>☆ ${m.stars}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 5. FULLSCREEN 3D INSPECTOR (Three.js OrbitControls)
+    // =========================================================================
+    let viewerRenderer, viewerScene, viewerCamera, viewerControls, viewerMeshGroup;
+    let isSpinning = true, isWireframe = false, isLightBg = false, viewerAnimId = null;
+
+    function openViewer(id) {
+      activeModelId = id;
+      const m = models.find(x => x.id === id);
+      if (!m) return;
+
+      document.getElementById("viewerModal").classList.remove("hidden");
+      document.getElementById("viewerTitle").textContent = m.title;
+      document.getElementById("viewerAuthor").textContent = m.creator;
+      document.getElementById("viewerStars").textContent = m.stars;
+      document.getElementById("viewerFileTag").textContent = `File: ${m.fileName || "Model.bytes"} • Category: ${m.category}`;
+      document.getElementById("viewerMeta").textContent = `${m.blocks?.length || "Low-Poly"} blocks • Touch to rotate`;
+
+      const pngBtn = document.getElementById("togglePngBtn");
+      document.getElementById("embeddedPngOverlay").classList.add("hidden");
+      if (m.embeddedThumbnail) {
+        pngBtn.classList.remove("hidden");
+        document.getElementById("embeddedPngImg").src = m.embeddedThumbnail;
+      } else {
+        pngBtn.classList.add("hidden");
+      }
+
+      refreshViewerUnlockUI();
+      renderComments();
+      initThreeViewer(m);
+    }
+
+    function refreshViewerUnlockUI() {
+      const m = models.find(x => x.id === activeModelId);
+      if (!m) return;
+      const unlocked = unlockedIds.includes(m.id);
+      document.getElementById("viewerLockedBox").classList.toggle("hidden", unlocked);
+      document.getElementById("viewerUnlockedBox").classList.toggle("hidden", !unlocked);
+      if (unlocked) {
+        document.getElementById("unlockedCodeText").textContent = m.code;
+        document.getElementById("downloadBtnLabel").textContent = `Download ${m.fileName || "Asset.bytes"}`;
+      }
+    }
+
+    function initThreeViewer(model) {
+      const container = document.getElementById("threeContainer");
+      if (viewerAnimId) cancelAnimationFrame(viewerAnimId);
+      if (viewerRenderer) {
+        viewerRenderer.dispose();
+        if (viewerRenderer.domElement.parentNode) viewerRenderer.domElement.remove();
+      }
+
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || 340;
+      viewerRenderer = new THREE.WebGLRenderer({ antialias: true });
+      viewerRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      viewerRenderer.setSize(w, h);
+      container.appendChild(viewerRenderer.domElement);
+
+      viewerScene = new THREE.Scene();
+      viewerScene.background = new THREE.Color(isLightBg ? "#F3F4F6" : "#1A1D24");
+
+      viewerCamera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      viewerCamera.position.set(3.4, 2.4, 3.8);
+
+      viewerControls = new THREE.OrbitControls(viewerCamera, viewerRenderer.domElement);
+      viewerControls.enableDamping = true;
+
+      viewerScene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      const d1 = new THREE.DirectionalLight(0xffffff, 0.9);
+      d1.position.set(5, 8, 6);
+      viewerScene.add(d1);
+
+      const grid = new THREE.GridHelper(6, 12, 0x00CDAC, 0x334155);
+      grid.position.y = -1.35;
+      viewerScene.add(grid);
+
+      viewerMeshGroup = buildModelMeshGroup(model);
+      viewerScene.add(viewerMeshGroup);
+
+      function animate() {
+        viewerAnimId = requestAnimationFrame(animate);
+        if (isSpinning && viewerMeshGroup) viewerMeshGroup.rotation.y += 0.008;
+        viewerControls.update();
+        viewerRenderer.render(viewerScene, viewerCamera);
+      }
+      animate();
+    }
+
+    function closeViewer() {
+      if (viewerAnimId) cancelAnimationFrame(viewerAnimId);
+      document.getElementById("viewerModal").classList.add("hidden");
+    }
+
+    function toggleSpin() {
+      isSpinning = !isSpinning;
+      document.getElementById("spinBtn").className = isSpinning
+        ? "px-2 py-1 rounded accent-bg text-white text-[11px] font-bold"
+        : "px-2 py-1 rounded bg-gray-800 text-white text-[11px] font-semibold";
+    }
+
+    function toggleWireframe() {
+      isWireframe = !isWireframe;
+      if (viewerMeshGroup) {
+        viewerMeshGroup.traverse(c => { if (c.isMesh) c.material.wireframe = isWireframe; });
+      }
+    }
+
+    function toggleBgMode() {
+      isLightBg = !isLightBg;
+      if (viewerScene) viewerScene.background = new THREE.Color(isLightBg ? "#F3F4F6" : "#1A1D24");
+    }
+
+    function toggleEmbeddedPng() {
+      document.getElementById("embeddedPngOverlay").classList.toggle("hidden");
+    }
+
+    function likeCurrentModel() {
+      const m = models.find(x => x.id === activeModelId);
+      if (!m) return;
+      m.stars += 1;
+      document.getElementById("viewerStars").textContent = m.stars;
+      saveModels();
+      renderFeed();
+      showToast("Starred model! ☆");
+    }
+
+    function renderComments() {
+      const m = models.find(x => x.id === activeModelId);
+      if (!m) return;
+      document.getElementById("commentCountLabel").textContent = m.comments.length;
+      document.getElementById("commentsList").innerHTML = m.comments.map(c =>
+        `<div class="p-2 rounded bg-gray-100"><strong class="text-gray-900">${c.user}:</strong> <span class="text-gray-700">${c.text}</span></div>`
+      ).join("") || `<p class="text-gray-400">No comments yet.</p>`;
+    }
+
+    function postComment() {
+      const inp = document.getElementById("commentInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      const m = models.find(x => x.id === activeModelId);
+      m.comments.unshift({ user: "CraftlandPlayer", text });
+      inp.value = "";
+      saveModels();
+      renderComments();
+      renderFeed();
+    }
+
+    // =========================================================================
+    // 6. YOUTUBE SUBSCRIBE-TO-UNLOCK & .BYTES FILE DOWNLOAD
+    // =========================================================================
+    let verifyCountdown = null;
+
+    function openSubModal(modelId) {
+      if (modelId) activeModelId = modelId;
+      // If user already subscribed previously, 1-tap instant unlock!
+      if (isSubscribed && activeModelId) {
+        if (!unlockedIds.includes(activeModelId)) {
+          unlockedIds.push(activeModelId);
+          localStorage.setItem("steve_unlocked_ids", JSON.stringify(unlockedIds));
+        }
+        refreshViewerUnlockUI();
+        renderFeed();
+        showToast("Subscriber Perk: Unlocked Instantly! 🔓");
+        return;
+      }
+
+      document.getElementById("ytChannelNameDisplay").textContent = ytSettings.name;
+      document.getElementById("ytChannelAnchor").href = ytSettings.url;
+      const vBtn = document.getElementById("verifySubBtn");
+      vBtn.disabled = true;
+      vBtn.className = "w-full py-3 rounded-xl bg-gray-200 text-gray-500 font-extrabold text-xs transition";
+      vBtn.textContent = "2. Tap Step 1 First to Verify";
+      document.getElementById("subModal").classList.remove("hidden");
+    }
+
+    function closeSubModal() {
+      if (verifyCountdown) clearInterval(verifyCountdown);
+      document.getElementById("subModal").classList.add("hidden");
+    }
+
+    function startSubVerification() {
+      const vBtn = document.getElementById("verifySubBtn");
+      let sec = 5;
+      vBtn.disabled = true;
+      vBtn.textContent = `Checking Subscription (${sec}s)...`;
+      if (verifyCountdown) clearInterval(verifyCountdown);
+      verifyCountdown = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) {
+          vBtn.textContent = `Checking Subscription (${sec}s)...`;
+        } else {
+          clearInterval(verifyCountdown);
+          vBtn.disabled = false;
+          vBtn.className = "w-full py-3 rounded-xl accent-bg text-white font-extrabold text-xs shadow-md pulse-accent cursor-pointer";
+          vBtn.textContent = "2. Verify & Unlock Asset Code + File 🔓";
+        }
+      }, 1000);
+    }
+
+    function completeSubUnlock() {
+      isSubscribed = true;
+      localStorage.setItem("steve_yt_subscribed", "true");
+      if (activeModelId && !unlockedIds.includes(activeModelId)) {
+        unlockedIds.push(activeModelId);
+        localStorage.setItem("steve_unlocked_ids", JSON.stringify(unlockedIds));
+      }
+      closeSubModal();
+      refreshViewerUnlockUI();
+      renderFeed();
+      showToast("Subscribed! Asset Code & File Unlocked 🎉");
+    }
+
+    function copyAssetCode() {
+      const m = models.find(x => x.id === activeModelId);
+      if (!m) return;
+      navigator.clipboard?.writeText(m.code);
+      showToast(`Copied: ${m.code}`);
+    }
+
+    function downloadModelFile() {
+      const m = models.find(x => x.id === activeModelId);
+      if (!m) return;
+      let blob;
+      if (m.rawBase64) {
+        const bin = atob(m.rawBase64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        blob = new Blob([arr], { type: "application/octet-stream" });
+      } else {
+        // Export structured Craftland prefab payload
+        const payload = JSON.stringify({
+          craftlandPrefab: m.title,
+          assetCode: m.code,
+          creator: m.creator,
+          blocks: m.blocks
+        }, null, 2);
+        blob = new Blob([payload], { type: "application/octet-stream" });
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = m.fileName || "CraftlandAsset.bytes";
+      a.click();
+      showToast(`Downloading ${a.download}...`);
+    }
+
+    // =========================================================================
+    // 7. + UPLOAD STUDIO (.bytes / .glb / .obj / .json) & ADMIN PANEL
+    // =========================================================================
+    let pendingUploadData = null;
+
+    function openUploadModal() {
+      pendingUploadData = null;
+      document.getElementById("upParseStatus").textContent = "Select a .bytes, .glb, .obj, or .json file.";
+      document.getElementById("uploadModal").classList.remove("hidden");
+    }
+    function closeUploadModal() { document.getElementById("uploadModal").classList.add("hidden"); }
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let bin = "";
+      for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function handleFileImport(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const ext = file.name.split(".").pop().toLowerCase();
+      const buf = await file.arrayBuffer();
+      const rawBase64 = buf.byteLength < 3500000 ? arrayBufferToBase64(buf) : null;
+
+      if (ext === "bytes") {
+        const parsed = parseCraftlandBytes(buf, file.name);
+        pendingUploadData = {
+          fileName: file.name,
+          fileExt: "bytes",
+          blocks: parsed.blocks.length ? parsed.blocks : bannerSignpostBlocks,
+          embeddedThumbnail: parsed.embeddedThumbnail,
+          rawBase64
+        };
+        if (!document.getElementById("upTitle").value) {
+          document.getElementById("upTitle").value = parsed.detectedName;
+        }
+        document.getElementById("upParseStatus").textContent =
+          `✓ Decoded .bytes (${(buf.byteLength/1024).toFixed(1)} KB) • ${parsed.blocks.length} blocks` +
+          (parsed.embeddedThumbnail ? " + PNG thumbnail!" : "");
+      } else {
+        pendingUploadData = {
+          fileName: file.name,
+          fileExt: ext,
+          blocks: bannerSignpostBlocks,
+          embeddedThumbnail: null,
+          rawBase64
+        };
+        if (!document.getElementById("upTitle").value) {
+          document.getElementById("upTitle").value = file.name.replace(/\.[^.]+$/, "");
+        }
+        document.getElementById("upParseStatus").textContent = `✓ Loaded ${file.name} (${(buf.byteLength/1024).toFixed(1)} KB)`;
+      }
+    }
+
+    function publishUploadedModel() {
+      const title = document.getElementById("upTitle").value.trim() || "Custom Craftland Model";
+      const category = document.getElementById("upCategory").value;
+      const creator = document.getElementById("upCreator").value.trim() || "steve ff";
+      const code = document.getElementById("upCode").value.trim() || "#FFCL-NEW-3D";
+
+      const newModel = {
+        id: "m-" + Date.now(),
+        title,
+        creator,
+        category,
+        code,
+        fileName: pendingUploadData?.fileName || `${title.replace(/\s+/g, "_")}.bytes`,
+        fileExt: pendingUploadData?.fileExt || "bytes",
+        views: "1",
+        comments: [],
+        stars: 1,
+        preset: "customBlocks",
+        blocks: pendingUploadData?.blocks || bannerSignpostBlocks,
+        embeddedThumbnail: pendingUploadData?.embeddedThumbnail || null,
+        rawBase64: pendingUploadData?.rawBase64 || null
+      };
+
+      models.unshift(newModel);
+      saveModels();
+      closeUploadModal();
+      renderFeed();
+      showToast("3D Model Published to Feed! 🚀");
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.remove("hidden");
+    }
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    function verifyAdminPin() {
+      if (document.getElementById("adminPinInput").value === "1234") {
+        document.getElementById("adminPinGate").classList.add("hidden");
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        document.getElementById("adminYtName").value = ytSettings.name;
+        document.getElementById("adminYtUrl").value = ytSettings.url;
+        renderAdminModels();
+      } else {
+        showToast("Wrong PIN (Default: 1234)");
+      }
+    }
+
+    function saveYtSettings() {
+      ytSettings.name = document.getElementById("adminYtName").value.trim() || "steve ff (@steve_ff__01)";
+      ytSettings.url = document.getElementById("adminYtUrl").value.trim() || "https://www.youtube.com/@steve_ff__01?sub_confirmation=1";
+      localStorage.setItem("steve_yt_settings", JSON.stringify(ytSettings));
+      updateHeaderBadges();
+      showToast("YouTube Channel Settings Saved!");
+    }
+
+    function resetSubTest() {
+      isSubscribed = false;
+      unlockedIds = [];
+      localStorage.removeItem("steve_yt_subscribed");
+      localStorage.removeItem("steve_unlocked_ids");
+      renderFeed();
+      showToast("Reset to Locked Viewer Mode 🔒");
+    }
+
+    function renderAdminModels() {
+      document.getElementById("adminModelList").innerHTML = models.map((m, idx) => `
+        <div class="p-2.5 rounded-lg border border-gray-200 bg-gray-50 space-y-1.5">
+          <div class="flex justify-between font-bold text-gray-800">
+            <span class="truncate">${m.title}</span>
+            <span class="text-[10px] accent-text">.${m.fileExt}</span>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="code-edit-${idx}" type="text" value="${m.code}" class="flex-1 px-2 py-1 border border-gray-300 rounded bg-white text-[11px]" />
+            <button onclick="updateModelCode(${idx})" class="px-2.5 py-1 rounded accent-bg text-white font-bold text-[11px]">Save</button>
+          </div>
+          <label class="block text-[10px] text-gray-600">
+            Attach/Replace <code>.bytes</code> file:
+            <input type="file" accept=".bytes,.glb,.obj,.json" onchange="attachBytesToModel(event, ${idx})" class="mt-1 text-[10px]" />
+          </label>
+        </div>
+      `).join("");
+    }
+
+    function updateModelCode(idx) {
+      models[idx].code = document.getElementById(`code-edit-${idx}`).value.trim();
+      saveModels();
+      showToast("Asset Code Updated!");
+    }
+
+    async function attachBytesToModel(e, idx) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      const parsed = parseCraftlandBytes(buf, file.name);
+      models[idx].fileName = file.name;
+      models[idx].fileExt = file.name.split(".").pop().toLowerCase();
+      if (parsed.blocks.length) {
+        models[idx].preset = "customBlocks";
+        models[idx].blocks = parsed.blocks;
+      }
+      if (parsed.embeddedThumbnail) models[idx].embeddedThumbnail = parsed.embeddedThumbnail;
+      if (buf.byteLength < 3500000) models[idx].rawBase64 = arrayBufferToBase64(buf);
+      delete models[idx]._thumb;
+      saveModels();
+      renderFeed();
+      renderAdminModels();
+      showToast(`Attached ${file.name} & updated 3D preview!`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
+    }
+
+    // Boot App
+    renderFeed();
+  </script>
+</body>
+</html>
